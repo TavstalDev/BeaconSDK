@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 </details>
 
+## [0.1.4] - 2026-12-01
+<details>
+<summary>Changes since 0.1.3</summary>
+
+- **Jar mods** - `InstanceConfiguration.JarMods` can now list jar mods to apply to a vanilla client. During installation the vanilla jar is unpacked, each mod is overlaid onto it and a cached patched jar is used for launching; `META-INF` directories are stripped to avoid signature issues, and ASM 5.2 replaces ASM 4.1 for Java 8+ compatibility.
+- **File handling** - `FileSystemHelper.MoveDirectory` now honors the `overwrite` flag when copying files, and version directory names use culture-invariant lowercasing.
+
+</details>
+
 ## [0.1.3] - 2026-10-30
 <details>
 <summary>Changes since 0.1.2</summary>
@@ -126,7 +135,8 @@ superseded along the way are omitted.
 </details>
 
 
-[unreleased]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.3...HEAD
+[unreleased]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.0...v0.1.1
