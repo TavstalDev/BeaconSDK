@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO.Compression;
 using Tavstal.BeaconSDK.Enums;
 using Tavstal.BeaconSDK.Helpers.Domain;
 using Tavstal.BeaconSDK.Helpers.IO;
@@ -96,13 +97,81 @@ public class InstanceInstallService : IInstanceInstallService
             stopwatch?.Stop();
             _logger.LogDebug($"Dependencies downloaded in {stopwatch?.ElapsedMilliseconds}ms.");
 
-            // Fix for Forge: 1.17.x-1.20.3 unable to launch issue
-            if (instance.Config.Game.Kind != EMinecraftKind.FORGE ||
-                GameHelper.isNewer(instance.VersionData.MinecraftVersion, "1.20.3") ||
-                !GameHelper.isNewer(instance.VersionData.MinecraftVersion, "1.16.5"))
-                instance.ArgumentBuilder.AddClass(moddedData != null
-                    ? instance.VersionData.CustomJarPath!
-                    : instance.VersionData.VanillaJarPath);
+            // Apply jar mods if present for the vanilla client
+            if (instance.Config.Game.Kind == EMinecraftKind.VANILLA && instance.Config.JarMods.Count > 0)
+            {
+                var modifiedJarName = FileSystemHelper.GetContentHash(string.Join(", ", instance.Config.JarMods));
+                if (modifiedJarName != null)
+                {
+                    var patchesDir = Path.Combine(instance.Config.Game.CustomGameDirectory!, "patches");
+                    Directory.CreateDirectory(patchesDir);
+                    var patchedFile = Path.Combine(patchesDir, modifiedJarName + ".jar");
+                    var tmpDir = Path.Combine(tempDir, Guid.NewGuid().ToString());
+                    Directory.CreateDirectory(tmpDir);
+                    try
+                    {
+                        // Fix ASM - without this, the game will fail to run if a mod modifies the Minecraft.class file and was compiled with java 8 or newer.
+                        var asmPath = Path.Combine(instance.Config.Path.LibrariesDir, "org", "ow2", "asm", "asm-all", "5.2");
+                        Directory.CreateDirectory(asmPath);
+                        asmPath = Path.Combine(asmPath, "asm-all-5.2.jar");
+                        if (!File.Exists(asmPath))
+                            await _httpService.DownloadFileAsync(
+                                "https://repo1.maven.org/maven2/org/ow2/asm/asm-all/5.2/asm-all-5.2.jar",
+                                asmPath, "2ea49e08b876bbd33e0a7ce75c8f371d29e1f10a", null, cancellationToken);
+                        var oldAsmPath = instance.ArgumentBuilder.ClassPath.Find(x => x.EndsWith("asm-all-4.1.jar"));
+                        if (oldAsmPath != null)
+                            instance.ArgumentBuilder.ClassPath.Remove(oldAsmPath);
+                        instance.ArgumentBuilder.ClassPath.Add(asmPath);
+
+                        // Path the jar
+                        if (!File.Exists(patchedFile))
+                        {
+                            var vanillaArchive = Path.Combine(tmpDir, Guid.NewGuid().ToString());
+                            await ZipFile.ExtractToDirectoryAsync(instance.VersionData.VanillaJarPath, vanillaArchive, cancellationToken);
+                            var metaInfDir = Path.Combine(vanillaArchive, "META-INF");
+                            if (Directory.Exists(metaInfDir))
+                                FileSystemHelper.DeleteDirectory(metaInfDir);
+
+                            foreach (var modPath in instance.Config.JarMods)
+                            {
+                                if (!File.Exists(modPath))
+                                {
+                                    _logger.LogError($"The following jar mod does not exist: {modPath}");
+                                    continue;
+                                }
+
+                                var modDir = Path.Combine(tmpDir, Guid.NewGuid().ToString());
+                                await ZipFile.ExtractToDirectoryAsync(modPath, modDir, cancellationToken);
+                                metaInfDir = Path.Combine(modDir, "META-INF");
+                                if (Directory.Exists(metaInfDir))
+                                    FileSystemHelper.DeleteDirectory(metaInfDir);
+
+                                FileSystemHelper.MoveDirectory(modDir, vanillaArchive, true);
+                            }
+
+                            await ZipFile.CreateFromDirectoryAsync(vanillaArchive, patchedFile, cancellationToken);
+                        }
+
+                        instance.ArgumentBuilder.AddClass(patchedFile);
+                    }
+                    finally
+                    {
+                        FileSystemHelper.DeleteDirectory(tmpDir);
+                    }
+                }
+                else
+                    _logger.LogError("Failed to get patched jar name.");
+            }
+            else
+            {
+                // Fix for Forge: 1.17.x-1.20.3 unable to launch issue
+                if (instance.Config.Game.Kind != EMinecraftKind.FORGE ||
+                    GameHelper.isNewer(instance.VersionData.MinecraftVersion, "1.20.3") ||
+                    !GameHelper.isNewer(instance.VersionData.MinecraftVersion, "1.16.5"))
+                    instance.ArgumentBuilder.AddClass(moddedData != null
+                        ? instance.VersionData.CustomJarPath!
+                        : instance.VersionData.VanillaJarPath);
+            }
 
             // Copy custom natives if specified
             _logger.LogDebug("Copying custom native files if specified...");

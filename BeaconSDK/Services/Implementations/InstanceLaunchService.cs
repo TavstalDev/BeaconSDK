@@ -63,8 +63,6 @@ public class InstanceLaunchService : IInstanceLaunchService
             customLogPath = Path.Combine(logsDir, "latest.log");
         }
 
-        // Launch the Minecraft game process with the constructed arguments
-
         List<string>? sensitiveDataToReplace = instance.Config.Client is { IsOffline: false, AccessToken: not null }
             ? [instance.Config.Client.AccessToken]
             : null;
@@ -222,13 +220,13 @@ public class InstanceLaunchService : IInstanceLaunchService
                 var jvmLogger = _serviceProvider.GetRequiredService<IBeaconLogger<JavaVirtualMachine>>();
                 jvmLogger.CustomLogFilePath = customLogPath;
                 jvmLogger.LogLevel = _logger.LogLevel;
-                var replaceSD = sensitiveDataToReplace != null;
+                var replaceSd = sensitiveDataToReplace != null;
                 process.OutputDataReceived += (_, e) =>
                 {
                     if (string.IsNullOrEmpty(e.Data))
                         return;
                     var line = e.Data;
-                    if (replaceSD)
+                    if (replaceSd)
                         foreach (var s in sensitiveDataToReplace!)
                             line = line.Replace(s, "*****");
 
@@ -239,7 +237,7 @@ public class InstanceLaunchService : IInstanceLaunchService
                     if (string.IsNullOrEmpty(e.Data))
                         return;
                     var line = e.Data;
-                    if (replaceSD)
+                    if (replaceSd)
                         foreach (var s in sensitiveDataToReplace!)
                             line = line.Replace(s, "*****");
                     jvmLogger.LogError(line);

@@ -35,6 +35,12 @@ public class InstanceConfiguration
     public required ClientDetails Client { get; set; }
 
     /// <summary>
+    ///     Gets or sets the list of  the jar mods to be applied.
+    /// </summary>
+    // ReSharper disable once CollectionNeverUpdated.Global
+    public List<string> JarMods { get; set; } = [];
+
+    /// <summary>
     ///     Gets or sets the resolution for the game window, if specified.
     /// </summary>
     public Resolution? Resolution { get; set; }

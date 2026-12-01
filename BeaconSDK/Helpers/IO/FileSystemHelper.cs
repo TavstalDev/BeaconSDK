@@ -254,8 +254,7 @@ public static class FileSystemHelper
         foreach (var file in dir.GetFiles())
         {
             var targetFilePath = Path.Combine(destinationDir, file.Name);
-            if (overwrite || (!overwrite && !File.Exists(targetFilePath)))
-                file.CopyTo(targetFilePath, true);
+            file.CopyTo(targetFilePath, overwrite);
         }
 
         // If recursive and copying subdirectories, recursively call this method

@@ -59,7 +59,7 @@ public class MinecraftInstance
         var hasCustomGameDir = string.IsNullOrEmpty(Config.Game.CustomGameDirectory);
         if (Config.Game.Kind != EMinecraftKind.VANILLA)
         {
-            var customVersionRoot = Path.Combine(Config.Path.VersionsDir, Config.Game.Kind.ToString().ToLower());
+            var customVersionRoot = Path.Combine(Config.Path.VersionsDir, Config.Game.Kind.ToString().ToLowerInvariant());
             Directory.CreateDirectory(customVersionRoot);
             var customVersionName = $"{Config.Game.MinecraftVersion}-{Config.Game.CustomVersion}";
             var customVersionDir = Path.Combine(customVersionRoot, customVersionName);
