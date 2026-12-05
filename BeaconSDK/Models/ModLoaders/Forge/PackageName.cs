@@ -12,7 +12,7 @@ public class PackageName
     /// <summary>
     ///     Stores the components of the package name.
     /// </summary>
-    private readonly string[] names;
+    private readonly string[] _names;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="PackageName" /> class with the specified components.
@@ -20,7 +20,7 @@ public class PackageName
     /// <param name="names">The components of the package name.</param>
     private PackageName(string[] names)
     {
-        this.names = names;
+        this._names = names;
     }
 
     /// <summary>
@@ -28,22 +28,22 @@ public class PackageName
     /// </summary>
     /// <param name="index">The index of the component to retrieve.</param>
     /// <returns>The component at the specified index.</returns>
-    public string this[int index] => names[index];
+    public string this[int index] => _names[index];
 
     /// <summary>
     ///     Gets the package identifier (first component of the package name).
     /// </summary>
-    public string Package => names[0];
+    public string Package => _names[0];
 
     /// <summary>
     ///     Gets the name of the package (second component of the package name).
     /// </summary>
-    public string Name => names[1];
+    public string Name => _names[1];
 
     /// <summary>
     ///     Gets the version of the package (third component of the package name).
     /// </summary>
-    public string Version => names[2];
+    public string Version => _names[2];
 
     /// <summary>
     ///     Parses a package name string into a <see cref="PackageName" /> instance.
@@ -89,7 +89,7 @@ public class PackageName
     /// <returns>The file path for the package.</returns>
     public string GetPath(string? nativeId, string extension)
     {
-        var text = string.Join("-", names, 1, names.Length - 1);
+        var text = string.Join("-", _names, 1, _names.Length - 1);
         if (!string.IsNullOrEmpty(nativeId)) text = text + "-" + nativeId;
 
         text = text + "." + extension;

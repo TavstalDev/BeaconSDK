@@ -48,7 +48,7 @@ public class EncryptionServiceTests
         }
 
         var fallback = CreateFallback();
-        switch (OSHelper.GetOperatingSystem())
+        switch (OsHelper.GetOperatingSystem())
         {
             case EOperatingSystem.LINUX:
                 Assert.Equal("linv1:", PrefixOf(fallback.Encrypt("payload"u8.ToArray())));
@@ -86,7 +86,7 @@ public class EncryptionServiceTests
     [Fact(DisplayName = "Encrypt and decrypt round-trip through the AES fallback on Linux")]
     public void EncryptDecrypt_RoundTrips_AesFallback_OnLinux()
     {
-        Assert.SkipUnless(OSHelper.GetOperatingSystem() == EOperatingSystem.LINUX,
+        Assert.SkipUnless(OsHelper.GetOperatingSystem() == EOperatingSystem.LINUX,
             "Host-pinned: the AES fallback test targets the Linux path.");
 
         var service = CreateFallback();

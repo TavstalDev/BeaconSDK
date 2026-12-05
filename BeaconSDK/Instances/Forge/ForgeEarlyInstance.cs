@@ -47,11 +47,11 @@ public class ForgeEarlyInstance(
             var progress = new Progress<double>();
             progress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FORGE_INSTALLER, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FORGE_INSTALLER, e);
             };
 
             await httpService.DownloadFileAsync(
-                string.Format(_appConfiguration.Endpoints.Forge.LoaderUniversalZipUrl, forgeVersionName, universalName), universalZipPath,
+                string.Format(AppConfiguration.Endpoints.Forge.LoaderUniversalZipUrl, forgeVersionName, universalName), universalZipPath,
                 null, progress, cancellationToken);
 
             // Create vanilla extract directory
@@ -65,7 +65,7 @@ public class ForgeEarlyInstance(
             if (Directory.Exists(vanillaMetaDir))
                 FileSystemHelper.DeleteDirectory(vanillaMetaDir);
             else
-                _logger.LogWarning(
+                Logger.LogWarning(
                     "META-INF directory not found in the vanilla jar. This may indicate an issue with the jar file.");
 
             // Extract universal jar
@@ -94,10 +94,10 @@ public class ForgeEarlyInstance(
             if (File.Exists(libraryTargetPath))
                 continue;
 
-            if (!_appConfiguration.Libraries.Forge.TryGetValue(library, out var libraryEntry) ||
+            if (!AppConfiguration.Libraries.Forge.TryGetValue(library, out var libraryEntry) ||
                 string.IsNullOrEmpty(libraryEntry.Url))
             {
-                _logger.LogWarning($"The '{library}' library URL is missing in the configuration file.");
+                Logger.LogWarning($"The '{library}' library URL is missing in the configuration file.");
                 continue;
             }
 

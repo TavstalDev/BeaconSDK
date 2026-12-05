@@ -58,7 +58,7 @@ public class Classifier
     /// </returns>
     public Artifact GetOsNative()
     {
-        switch (OSHelper.GetOperatingSystem())
+        switch (OsHelper.GetOperatingSystem())
         {
             case EOperatingSystem.WINDOWS:
             {

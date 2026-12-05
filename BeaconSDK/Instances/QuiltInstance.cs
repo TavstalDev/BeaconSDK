@@ -39,7 +39,7 @@ public class QuiltInstance(
         if (ArgumentBuilder == null)
             throw new InvalidOperationException($"{nameof(ArgumentBuilder)} is null.");
 
-        _progressReporter?.Report(EProgressKind.INSTANCE_READING_MANIFEST, 0);
+        ProgressReporter?.Report(EProgressKind.INSTANCE_READING_MANIFEST, 0);
 
         // Create versionDir in the versions folder
         Directory.CreateDirectory(VersionData.CustomVersionDirectory!);
@@ -53,10 +53,10 @@ public class QuiltInstance(
             var progress = new Progress<double>();
             progress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_VERSION_JSON, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_VERSION_JSON, e);
             };
 
-            var quiltVersionJsonUrl = string.Format(_appConfiguration.Endpoints.Quilt.LoaderJsonUrl, VersionData.MinecraftVersion,
+            var quiltVersionJsonUrl = string.Format(AppConfiguration.Endpoints.Quilt.LoaderJsonUrl, VersionData.MinecraftVersion,
                 VersionData.CustomVersion);
 
             var resultJson = await httpService.GetStringAsync(quiltVersionJsonUrl, progress, cancellationToken);
@@ -66,35 +66,35 @@ public class QuiltInstance(
             await File.WriteAllTextAsync(VersionData.CustomJsonPath!, resultJson, cancellationToken);
 
             // Add the libraries
-            _progressReporter?.Report(EProgressKind.INSTANCE_READING_VERSION_JSON, 0);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_READING_VERSION_JSON, 0);
             quiltVersionMeta =
                 JsonSerializer.Deserialize<FabricVersionMeta>(resultJson, CoreJsonContext.Default.FabricVersionMeta);
             if (quiltVersionMeta == null)
             {
                 FileSystemHelper.DeleteFile(VersionData
                     .CustomJsonPath!); // Delete it because this part won't be executed again if it exists
-                _logger.LogError("Quilt version meta is null after deserialization. Invalid JSON format.");
+                Logger.LogError("Quilt version meta is null after deserialization. Invalid JSON format.");
                 return null;
             }
 
             foreach (var lib in quiltVersionMeta.Libraries)
                 localLibraries.Add(new LibraryMeta(lib.Name,
-                    new LibraryDownloads(new Artifact(lib.GetPath(), lib.Sha1, lib.Size, lib.GetURL()), null), []));
+                    new LibraryDownloads(new Artifact(lib.GetPath(), lib.Sha1, lib.Size, lib.GetUrl()), null), []));
         }
         else
         {
-            _progressReporter?.Report(EProgressKind.INSTANCE_READING_VERSION_JSON, 0);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_READING_VERSION_JSON, 0);
             quiltVersionMeta = await JsonHelper.ReadJsonFileAsync<FabricVersionMeta>(VersionData.CustomJsonPath!,
                 CoreJsonContext.Default.FabricVersionMeta, cancellationToken);
             if (quiltVersionMeta == null)
             {
-                _logger.LogError("Quilt version meta is null after deserialization. Invalid JSON format.");
+                Logger.LogError("Quilt version meta is null after deserialization. Invalid JSON format.");
                 return null;
             }
 
             foreach (var lib in quiltVersionMeta.Libraries)
                 localLibraries.Add(new LibraryMeta(lib.Name,
-                    new LibraryDownloads(new Artifact(lib.GetPath(), lib.Sha1, lib.Size, lib.GetURL()), null), []));
+                    new LibraryDownloads(new Artifact(lib.GetPath(), lib.Sha1, lib.Size, lib.GetUrl()), null), []));
         }
 
 
@@ -109,10 +109,10 @@ public class QuiltInstance(
             var progress = new Progress<double>();
             progress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_QUILT_LOADER, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_QUILT_LOADER, e);
             };
-            _logger.LogDebug("Downloading quilt loader jar...");
-            await httpService.DownloadFileAsync(string.Format(_appConfiguration.Endpoints.Quilt.LoaderJarUrl, VersionData.CustomVersion),
+            Logger.LogDebug("Downloading quilt loader jar...");
+            await httpService.DownloadFileAsync(string.Format(AppConfiguration.Endpoints.Quilt.LoaderJarUrl, VersionData.CustomVersion),
                 loaderJarPath, null, progress, cancellationToken);
         }
 

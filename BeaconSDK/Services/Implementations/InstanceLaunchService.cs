@@ -56,7 +56,7 @@ public class InstanceLaunchService : IInstanceLaunchService
         // Below 1.7 there is no dedicated logs directory
         // so this fixes this issue
         string? customLogPath = null;
-        if (!GameHelper.isNewer(instance.Config.Game.MinecraftVersion, "1.7"))
+        if (!GameHelper.IsNewer(instance.Config.Game.MinecraftVersion, "1.7"))
         {
             var logsDir = Path.Combine(instance.VersionData.GameDir, "logs");
             Directory.CreateDirectory(logsDir);
@@ -316,7 +316,7 @@ public class InstanceLaunchService : IInstanceLaunchService
             foreach (var kvp in environmentVariables)
                 psi.EnvironmentVariables[kvp.Key] = kvp.Value;
 
-        switch (OSHelper.GetOperatingSystem())
+        switch (OsHelper.GetOperatingSystem())
         {
             case EOperatingSystem.WINDOWS:
             {

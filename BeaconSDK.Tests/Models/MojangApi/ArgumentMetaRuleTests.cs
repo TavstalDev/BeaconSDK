@@ -60,7 +60,7 @@ public class ArgumentMetaRuleTests
     [Fact(DisplayName = "GetRuleResult deserializes rules via CoreJsonContext List<Rule>")]
     public void GetRuleResult_RulesDeserializedViaCoreJsonContext_ListRule()
     {
-        Assert.SkipUnless(OSHelper.GetOperatingSystem() == EOperatingSystem.LINUX,
+        Assert.SkipUnless(OsHelper.GetOperatingSystem() == EOperatingSystem.LINUX,
             "Host-pinned: assumes a Linux CI host.");
 
         var json = "{\"value\":\"-Dfoo=bar\",\"rules\":[{\"action\":\"allow\",\"os\":{\"name\":\"linux\"}}]}";

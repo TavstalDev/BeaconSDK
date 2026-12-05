@@ -19,7 +19,7 @@ public class ClientDetails
     {
         AccessToken = accessToken;
         DisplayName = displayName;
-        UUID = uuid;
+        Uuid = uuid;
         IsOffline = isOffline;
         ClientId = clientId;
         Xuid = xuid;
@@ -38,7 +38,7 @@ public class ClientDetails
     /// <summary>
     ///     Gets or sets the universally unique identifier (UUID) of the client.
     /// </summary>
-    public string UUID { get; set; }
+    public string Uuid { get; set; }
 
     /// <summary>
     ///     Gets or sets the client ID associated with the client.

@@ -166,8 +166,8 @@ public class InstanceInstallService : IInstanceInstallService
             {
                 // Fix for Forge: 1.17.x-1.20.3 unable to launch issue
                 if (instance.Config.Game.Kind != EMinecraftKind.FORGE ||
-                    GameHelper.isNewer(instance.VersionData.MinecraftVersion, "1.20.3") ||
-                    !GameHelper.isNewer(instance.VersionData.MinecraftVersion, "1.16.5"))
+                    GameHelper.IsNewer(instance.VersionData.MinecraftVersion, "1.20.3") ||
+                    !GameHelper.IsNewer(instance.VersionData.MinecraftVersion, "1.16.5"))
                     instance.ArgumentBuilder.AddClass(moddedData != null
                         ? instance.VersionData.CustomJarPath!
                         : instance.VersionData.VanillaJarPath);

@@ -62,15 +62,15 @@ public class ForgeLegacyInstance(
             var progress = new Progress<double>();
             progress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FORGE_INSTALLER, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FORGE_INSTALLER, e);
             };
 
             await httpService.DownloadFileAsync(
-                string.Format(_appConfiguration.Endpoints.Forge.InstallerJarUrl, forgeVersionName), installerJarPath,
+                string.Format(AppConfiguration.Endpoints.Forge.InstallerJarUrl, forgeVersionName), installerJarPath,
                 null, progress, cancellationToken);
 
             // Extract Installer
-            _progressReporter?.Report(EProgressKind.INSTANCE_EXTRACTING_INSTALLER, 0);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_EXTRACTING_INSTALLER, 0);
             await ZipFile.ExtractToDirectoryAsync(installerJarPath, installerDir, cancellationToken);
 
             // Move install_profile.json
@@ -78,11 +78,11 @@ public class ForgeLegacyInstance(
             if (File.Exists(source))
                 File.Move(source, installerProfilePath, true);
             else
-                _logger.LogError("Install profile JSON file not found in the forge installer directory.");
+                Logger.LogError("Install profile JSON file not found in the forge installer directory.");
 
             // Extract universal jar
             var universalJarPath = Path.Combine(installerDir, $"forge-{forgeVersionName}-universal.jar");
-            _logger.LogDebug("Checking for universal jar at: " + universalJarPath);
+            Logger.LogDebug("Checking for universal jar at: " + universalJarPath);
             if (File.Exists(universalJarPath))
             {
                 var universalDir = Path.Combine(tempDir,
@@ -103,7 +103,7 @@ public class ForgeLegacyInstance(
             }
             else
             {
-                _logger.LogWarning(
+                Logger.LogWarning(
                     "Forge universal jar not found in the installer directory. This may indicate an issue with the installer.");
             }
 
@@ -145,7 +145,7 @@ public class ForgeLegacyInstance(
         if (installProfile == null)
             throw new FileNotFoundException("Failed to get the forge install profile meta.");
 
-        _progressReporter?.Report(EProgressKind.INSTANCE_BUILDING_ARGUMENTS, 0);
+        ProgressReporter?.Report(EProgressKind.INSTANCE_BUILDING_ARGUMENTS, 0);
 
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (forgeVersionMeta.MinecraftArguments != null)

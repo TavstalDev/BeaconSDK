@@ -434,7 +434,7 @@ public class LibraryDownloadService : ILibraryDownloadService
                 var otherVersion = otherParts[2];
                 otherParts.RemoveAt(2);
                 var otherName = string.Join(":", otherParts);
-                return otherName == libName && GameHelper.isNewer(otherVersion, libVersion);
+                return otherName == libName && GameHelper.IsNewer(otherVersion, libVersion);
             });
             if (hasNewerVersion)
                 continue;
@@ -583,7 +583,7 @@ public class LibraryDownloadService : ILibraryDownloadService
     {
         try
         {
-            if (File.Exists(filePath) && (string.IsNullOrEmpty(sha1) || FileSystemHelper.CheckSHA1(filePath, sha1)))
+            if (File.Exists(filePath) && (string.IsNullOrEmpty(sha1) || FileSystemHelper.CheckSha1(filePath, sha1)))
             {
                 progressReporter?.Report(0, Path.GetFileName(filePath), false);
                 var jsonResult = await File.ReadAllTextAsync(filePath, cancellationToken);
@@ -643,7 +643,7 @@ public class LibraryDownloadService : ILibraryDownloadService
     {
         try
         {
-            if (File.Exists(filePath) && (string.IsNullOrEmpty(sha1) || FileSystemHelper.CheckSHA1(filePath, sha1)))
+            if (File.Exists(filePath) && (string.IsNullOrEmpty(sha1) || FileSystemHelper.CheckSha1(filePath, sha1)))
             {
                 progressReporter?.Report(0, Path.GetFileName(filePath), false);
                 return await File.ReadAllTextAsync(filePath, cancellationToken);
@@ -690,7 +690,7 @@ public class LibraryDownloadService : ILibraryDownloadService
         {
             ZipFile.ExtractToDirectory(libFilePath, tempDir, true);
 
-            string extension = OSHelper.GetPlatformLibraryExtension();
+            string extension = OsHelper.GetPlatformLibraryExtension();
             var searchPattern = $"*.{extension}";
             foreach (var file in Directory.GetFiles(tempDir, searchPattern, SearchOption.AllDirectories))
             {

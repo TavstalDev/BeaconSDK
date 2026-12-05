@@ -18,12 +18,12 @@ public class MinecraftInstance
     /// <summary>
     ///     Gets the logger used to write diagnostic and progress messages.
     /// </summary>
-    protected readonly IBeaconLogger _logger;
+    protected readonly IBeaconLogger Logger;
 
     /// <summary>
     ///     Gets the SDK-wide configuration providing endpoint, HTTP, authentication and data protection settings.
     /// </summary>
-    protected readonly BeaconConfiguration _appConfiguration;
+    protected readonly BeaconConfiguration AppConfiguration;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="MinecraftInstance" /> class and prepares
@@ -38,10 +38,10 @@ public class MinecraftInstance
         IBeaconLogger logger, IProgressReporter? progressReporter = null)
     {
         Id = id;
-        _appConfiguration = appConfiguration;
+        AppConfiguration = appConfiguration;
         Config = configuration;
-        _logger = logger;
-        _progressReporter = progressReporter;
+        Logger = logger;
+        ProgressReporter = progressReporter;
 
         var vanillaVersionsRoot = Path.Combine(Config.Path.VersionsDir, "vanilla");
         Directory.CreateDirectory(vanillaVersionsRoot);
@@ -112,7 +112,7 @@ public class MinecraftInstance
     /// <summary>
     ///     Gets the optional progress reporter used to report progress of long-running tasks.
     /// </summary>
-    protected IProgressReporter? _progressReporter { get; }
+    protected IProgressReporter? ProgressReporter { get; }
 
     /// <summary>
     ///     Gets or sets the version metadata of the version that will actually be launched.

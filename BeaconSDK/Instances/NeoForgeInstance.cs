@@ -54,15 +54,15 @@ public class NeoForgeInstance(
             var progress = new Progress<double>();
             progress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_NEOFORGE_INSTALLER, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_NEOFORGE_INSTALLER, e);
             };
 
             await httpService.DownloadFileAsync(
-                string.Format(_appConfiguration.Endpoints.NeoForge.InstallerJarUrl, VersionData.CustomVersion), installerJarPath,
+                string.Format(AppConfiguration.Endpoints.NeoForge.InstallerJarUrl, VersionData.CustomVersion), installerJarPath,
                 null, progress, cancellationToken);
 
             // Extract Installer
-            _progressReporter?.Report(EProgressKind.INSTANCE_EXTRACTING_INSTALLER, 0);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_EXTRACTING_INSTALLER, 0);
             await ZipFile.ExtractToDirectoryAsync(installerJarPath, installerDir, cancellationToken);
 
             // Move install_profile.json
@@ -70,14 +70,14 @@ public class NeoForgeInstance(
             if (File.Exists(source))
                 File.Move(source, installerProfilePath);
             else
-                _logger.LogError("Install profile JSON file not found in the neoforge installer directory.");
+                Logger.LogError("Install profile JSON file not found in the neoforge installer directory.");
 
             // Move version.json
             source = Path.Combine(installerDir, "version.json");
             if (File.Exists(source))
                 File.Move(source, VersionData.CustomJsonPath!);
             else
-                _logger.LogError("Install version JSON file not found in the neoforge installer directory.");
+                Logger.LogError("Install version JSON file not found in the neoforge installer directory.");
 
             // Extract Maven
             source = Path.Combine(installerDir, "maven");
@@ -101,7 +101,7 @@ public class NeoForgeInstance(
             }
             else
             {
-                _logger.LogWarning("Maven directory not found in the neoforge installer directory.");
+                Logger.LogWarning("Maven directory not found in the neoforge installer directory.");
             }
         }
 
@@ -121,12 +121,12 @@ public class NeoForgeInstance(
             throw new FileNotFoundException("Failed to get the neoforge install profile meta.");
 
         // Install Libraries From Install Profile
-        _progressReporter?.Report(EProgressKind.INSTANCE_READING_LIBRARIES, 0);
+        ProgressReporter?.Report(EProgressKind.INSTANCE_READING_LIBRARIES, 0);
         foreach (var libMeta in installProfile.Libraries)
         {
             if (libMeta.Downloads.Artifact == null)
             {
-                _logger.LogWarning($"Library {libMeta.Name} does not have an artifact to download.");
+                Logger.LogWarning($"Library {libMeta.Name} does not have an artifact to download.");
                 continue;
             }
 
@@ -143,14 +143,14 @@ public class NeoForgeInstance(
 
             if (string.IsNullOrEmpty(libMeta.Downloads.Artifact.Url))
             {
-                _logger.LogWarning($"Library {libMeta.Name} does not have a download URL.");
+                Logger.LogWarning($"Library {libMeta.Name} does not have a download URL.");
                 continue;
             }
 
             var libProgress = new Progress<double>();
             libProgress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(e, libMeta.Name);
+                ProgressReporter?.Report(e, libMeta.Name);
             };
 
             await httpService.DownloadFileAsync(libMeta.Downloads.Artifact.Url, libraryPath,
@@ -158,7 +158,7 @@ public class NeoForgeInstance(
         }
 
         // Map and start processors
-        _progressReporter?.Report(EProgressKind.INSTANCE_BUILDING_NEOFORGE, 0);
+        ProgressReporter?.Report(EProgressKind.INSTANCE_BUILDING_NEOFORGE, 0);
         if (File.Exists(installerJarPath))
             await MapAndStartProcessors(installProfile, installerDir);
 
@@ -166,7 +166,7 @@ public class NeoForgeInstance(
         var jarSourcePath = Path.Combine(installerDir, "maven", "net", "neoforged", "neoforge",
             $"{VersionData.MinecraftVersion}-{VersionData.CustomVersion}",
             $"neoforge-{VersionData.CustomVersion}-universal.jar");
-        _logger.LogDebug("Source jar path: " + jarSourcePath);
+        Logger.LogDebug("Source jar path: " + jarSourcePath);
         if (File.Exists(jarSourcePath))
         {
             var targetJarPath = Path.Combine(VersionData.CustomVersionDirectory!,
@@ -175,7 +175,7 @@ public class NeoForgeInstance(
         }
 
         // Add launch arguments
-        _progressReporter?.Report(EProgressKind.INSTANCE_BUILDING_ARGUMENTS, 0);
+        ProgressReporter?.Report(EProgressKind.INSTANCE_BUILDING_ARGUMENTS, 0);
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (forgeVersionMeta.Arguments != null)
         {

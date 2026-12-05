@@ -13,7 +13,7 @@ public static class BeaconLoggerExtensions
     ///     Formats a <see cref="LogEntry" /> and an optional <see cref="Exception" /> into a single string
     ///     suitable for output to the configured log sinks.
     /// </summary>
-    private static readonly Func<LogEntry, Exception?, string> _messageFormatter = (state, exception) =>
+    private static readonly Func<LogEntry, Exception?, string> MessageFormatter = (state, exception) =>
     {
         var sb = new StringBuilder();
         string moduleName = string.IsNullOrWhiteSpace(state.ModuleName) ? string.Empty : $"[{state.ModuleName}] ";
@@ -293,7 +293,7 @@ public static class BeaconLoggerExtensions
 
             var formattedMessage = message != null ? string.Format(EscapeFormatString(message), args) : null;
             logger.Log(logLevel, new LogEntry(logLevel.ToString("G").ToUpper(), logger.ModuleName, formattedMessage), exception,
-                _messageFormatter);
+                MessageFormatter);
         }
     }
 }

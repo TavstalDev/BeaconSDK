@@ -10,7 +10,7 @@ public class GameHelperTests
     [InlineData("3.0.0", "1.0.0")]
     public void IsNewer_ReturnsTrue_WhenMajorVersionIsGreater(string versionA, string versionB)
     {
-        bool result = GameHelper.isNewer(versionA, versionB);
+        bool result = GameHelper.IsNewer(versionA, versionB);
         Assert.True(result);
     }
 
@@ -20,7 +20,7 @@ public class GameHelperTests
     [InlineData("1.1.2", "1.1.2")]
     public void IsNewer_ReturnsFalse_WhenVersionsAreEqual(string versionA, string versionB)
     {
-        bool result = GameHelper.isNewer(versionA, versionB);
+        bool result = GameHelper.IsNewer(versionA, versionB);
         Assert.False(result);
     }
 
@@ -30,7 +30,7 @@ public class GameHelperTests
     [InlineData("2.0.0", "2.0")]
     public void IsNewer_TreatsMissingSegmentsAsZero(string versionA, string versionB)
     {
-        bool result = GameHelper.isNewer(versionA, versionB);
+        bool result = GameHelper.IsNewer(versionA, versionB);
         Assert.False(result);
     }
 
@@ -51,7 +51,7 @@ public class GameHelperTests
     [InlineData("PlayerC", "90D6B91E-7ED3-3564-ADC4-7E79C89ABFD2")]
     public void GetOfflinePlayerUUID_ReturnsKnownValue_ForKnownUsername(string username, string uuid)
     {
-        var result = GameHelper.GetOfflinePlayerUUID(username);
+        var result = GameHelper.GetOfflinePlayerUuid(username);
         Assert.Equal(uuid, result);
     }
 }

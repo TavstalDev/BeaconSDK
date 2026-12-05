@@ -24,12 +24,12 @@ namespace Tavstal.BeaconSDK.Services.Implementations;
 /// </remarks>
 public class EncryptionService : IEncryptionService
 {
-    private const int PREFIX_LENGTH = 6;
+    private const int PrefixLength = 6;
     // As of v1 all prefix lengths should be 6 characters including the ':'.
-    private readonly byte[] PREFIX_V1_DP = [.. "dpsv1:"u8];
-    private readonly byte[] PREFIX_V1_WIN = [.. "winv1:"u8];
-    private readonly byte[] PREFIX_V1_LINUX = [.. "linv1:"u8];
-    private readonly byte[] PREFIX_V1_MAC = [.. "macv1:"u8];
+    private readonly byte[] _prefixV1Dp = [.. "dpsv1:"u8];
+    private readonly byte[] _prefixV1Win = [.. "winv1:"u8];
+    private readonly byte[] _prefixV1Linux = [.. "linv1:"u8];
+    private readonly byte[] _prefixV1Mac = [.. "macv1:"u8];
     private readonly IBeaconLogger<EncryptionService> _logger;
     private readonly IDataProtector? _dataProtector;
     private readonly BeaconConfiguration _config;
@@ -62,13 +62,13 @@ public class EncryptionService : IEncryptionService
     public byte[] Encrypt(byte[] plainBytes)
     {
         if (_dataProtector != null)
-            return ApplyPrefix(PREFIX_V1_DP, _dataProtector.Protect(plainBytes));
+            return ApplyPrefix(_prefixV1Dp, _dataProtector.Protect(plainBytes));
 
-        return OSHelper.GetOperatingSystem() switch
+        return OsHelper.GetOperatingSystem() switch
         {
-            EOperatingSystem.WINDOWS => ApplyPrefix(PREFIX_V1_WIN, EncryptWin(plainBytes)),
-            EOperatingSystem.LINUX => ApplyPrefix(PREFIX_V1_LINUX, EncryptLinux(plainBytes)),
-            EOperatingSystem.MACOS => ApplyPrefix(PREFIX_V1_MAC, EncryptMac(plainBytes)),
+            EOperatingSystem.WINDOWS => ApplyPrefix(_prefixV1Win, EncryptWin(plainBytes)),
+            EOperatingSystem.LINUX => ApplyPrefix(_prefixV1Linux, EncryptLinux(plainBytes)),
+            EOperatingSystem.MACOS => ApplyPrefix(_prefixV1Mac, EncryptMac(plainBytes)),
             _ => throw new PlatformNotSupportedException()
         };
     }
@@ -77,7 +77,7 @@ public class EncryptionService : IEncryptionService
     public byte[] Decrypt(byte[] cipherBytes, bool ignoreUnknown = false)
     {
         // If cypherBytes is equals or less than the smallest known prefix it is considered unencrypted.
-        if (cipherBytes.Length <= PREFIX_LENGTH)
+        if (cipherBytes.Length <= PrefixLength)
             return cipherBytes;
 
         byte[] prefixBytes = GetPrefix(cipherBytes);
@@ -90,7 +90,7 @@ public class EncryptionService : IEncryptionService
         try
         {
             // DPv1
-            if (prefixBytes.SequenceEqual(PREFIX_V1_DP))
+            if (prefixBytes.SequenceEqual(_prefixV1Dp))
             {
                 if (_dataProtector == null)
                     throw new CryptographicException("DataProtector is not configured, the cipherBytes cannot be decrypted.");
@@ -98,15 +98,15 @@ public class EncryptionService : IEncryptionService
             }
 
             // Win v1
-            if (prefixBytes.SequenceEqual(PREFIX_V1_WIN))
+            if (prefixBytes.SequenceEqual(_prefixV1Win))
                 return DecryptWin(encryptedBytes);
 
             // Linux v1
-            if (prefixBytes.SequenceEqual(PREFIX_V1_LINUX))
+            if (prefixBytes.SequenceEqual(_prefixV1Linux))
                 return DecryptLinux(encryptedBytes);
 
             // Mac v1
-            if (prefixBytes.SequenceEqual(PREFIX_V1_MAC))
+            if (prefixBytes.SequenceEqual(_prefixV1Mac))
                 return DecryptMac(encryptedBytes);
 
             // The prefix is unknown or not encrypted at all
@@ -158,8 +158,8 @@ public class EncryptionService : IEncryptionService
     private byte[] GetPrefix(byte[] cipherBytes)
     {
         // As of v1 all prefixes has 6 bytes including the ':'.
-        byte[] prefixBytes = new byte[PREFIX_LENGTH];
-        Buffer.BlockCopy(cipherBytes, 0, prefixBytes, 0, PREFIX_LENGTH);
+        byte[] prefixBytes = new byte[PrefixLength];
+        Buffer.BlockCopy(cipherBytes, 0, prefixBytes, 0, PrefixLength);
         return prefixBytes;
     }
 

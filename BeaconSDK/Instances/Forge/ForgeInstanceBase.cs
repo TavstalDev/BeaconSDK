@@ -109,7 +109,7 @@ public abstract class ForgeInstanceBase(
 
             // Updates the progress reporter with the current progress.
             var percent = processed / count * 100d;
-            _progressReporter?.Report(EProgressKind.INSTANCE_BUILDING_FORGE, percent);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_BUILDING_FORGE, percent);
         }
     }
 
@@ -149,7 +149,7 @@ public abstract class ForgeInstanceBase(
             var value = ForgeMapper.Interpolation(item.Value.ToString(), mapData, true);
 
             // Verifies the file existence and SHA1 hash.
-            if (!File.Exists(key) || !FileSystemHelper.CheckSHA1(key, value))
+            if (!File.Exists(key) || !FileSystemHelper.CheckSha1(key, value))
                 return false;
         }
 
@@ -218,7 +218,7 @@ public abstract class ForgeInstanceBase(
         if (string.IsNullOrEmpty(defaultJava))
             throw new InvalidOperationException("JavaPath was empty");
 
-        _logger.LogDebug($"Forge processor java: {defaultJava}");
+        Logger.LogDebug($"Forge processor java: {defaultJava}");
 
         // Constructs the combined classpath string.
         var combinedPath = string.Join(Path.PathSeparator.ToString(),
@@ -231,14 +231,14 @@ public abstract class ForgeInstanceBase(
             }));
 
         // Constructs the argument string for the Java process.
-        _logger.LogDebug("Combined classpath: " + combinedPath);
-        _logger.LogDebug("Main class: " + mainClass);
+        Logger.LogDebug("Combined classpath: " + combinedPath);
+        Logger.LogDebug("Main class: " + mainClass);
         var arg = $"-cp {combinedPath} {mainClass}";
 
         if (args is { Length: > 0 })
         {
             arg += " " + string.Join(" ", args);
-            _logger.LogDebug("Arguments: " + arg.Replace(combinedPath, "[classpath_placeholder]"));
+            Logger.LogDebug("Arguments: " + arg.Replace(combinedPath, "[classpath_placeholder]"));
         }
 
         var process = ProcessHelper.Start(new ProcessStartInfo
@@ -252,7 +252,7 @@ public abstract class ForgeInstanceBase(
 #if DEBUG
         var o = await process.StandardError.ReadToEndAsync();
         if (!string.IsNullOrEmpty(o))
-            _logger.LogError("Forge processor error: " + o);
+            Logger.LogError("Forge processor error: " + o);
 #endif
     }
 }

@@ -22,18 +22,18 @@ public class DownloadEntry
     /// <param name="url">The source URL of the file to download.</param>
     /// <param name="path">The local file path to save the download to.</param>
     /// <param name="sha1">The optional expected SHA-1 hash of the file, used for integrity verification.</param>
-    /// <param name="_progressReporter">An optional progress reporter that reports download progress and status updates.</param>
-    public DownloadEntry(string url, string path, string? sha1 = null, IProgressReporter? _progressReporter = null)
+    /// <param name="progressReporter">An optional progress reporter that reports download progress and status updates.</param>
+    public DownloadEntry(string url, string path, string? sha1 = null, IProgressReporter? progressReporter = null)
     {
         Url = url;
         Path = path;
         Sha1 = sha1;
-        if (_progressReporter != null)
+        if (progressReporter != null)
         {
             var fileName = System.IO.Path.GetFileName(path);
             Progress = new Progress<double>(p =>
             {
-                _progressReporter.Report(p, fileName);
+                progressReporter.Report(p, fileName);
             });
         }
     }

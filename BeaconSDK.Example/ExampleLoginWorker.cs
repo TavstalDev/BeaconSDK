@@ -77,7 +77,7 @@ public class ExampleLoginWorker  : IHostedService, IProgressReporter
                 break;
             }
 
-            Uuid = GameHelper.GetOfflinePlayerUUID(minecraftUsername);
+            Uuid = GameHelper.GetOfflinePlayerUuid(minecraftUsername);
             Username = minecraftUsername;
             Token = null;
             return;

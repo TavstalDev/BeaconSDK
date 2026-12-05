@@ -19,7 +19,7 @@ namespace Tavstal.BeaconSDK.Helpers.IO;
 /// </summary>
 public static class FileSystemHelper
 {
-    private static readonly IBeaconLogger _logger = new BeaconLogger(nameof(FileSystemHelper), LogLevel.Error);
+    private static readonly IBeaconLogger Logger = new BeaconLogger(nameof(FileSystemHelper), LogLevel.Error);
 
     /// <summary>
     ///     Path of the temporal directory that is used by the sdk.
@@ -35,12 +35,12 @@ public static class FileSystemHelper
         // Ensure the path exists
         if (!Directory.Exists(path))
         {
-            _logger.LogError($"Error: Folder not found at '{path}'");
+            Logger.LogError($"Error: Folder not found at '{path}'");
             return;
         }
 
         ProcessStartInfo? startInfo = null;
-        switch (OSHelper.GetOperatingSystem())
+        switch (OsHelper.GetOperatingSystem())
         {
             case EOperatingSystem.WINDOWS:
             {
@@ -62,7 +62,7 @@ public static class FileSystemHelper
             }
             case EOperatingSystem.UNKNOWN:
             {
-                _logger.LogError("Error: Unsupported operating system for opening folder in file explorer.");
+                Logger.LogError("Error: Unsupported operating system for opening folder in file explorer.");
                 break;
             }
         }
@@ -115,19 +115,19 @@ public static class FileSystemHelper
 
         if (!MakeFileWritable(path))
         {
-            _logger.LogError($"Failed to clear read-only attribute from file '{path}' before deletion.");
+            Logger.LogError($"Failed to clear read-only attribute from file '{path}' before deletion.");
             return false;
         }
 
         if (IsFileLocked(path))
         {
-            _logger.LogError($"Refusing to delete file '{path}' because it is currently locked by another process.");
+            Logger.LogError($"Refusing to delete file '{path}' because it is currently locked by another process.");
             return false;
         }
 
         if (!IsSafeToDelete(path))
         {
-            _logger.LogError("Refusing to delete file '{path}' because it is not considered safe to delete.");
+            Logger.LogError("Refusing to delete file '{path}' because it is not considered safe to delete.");
             return false;
         }
 
@@ -138,7 +138,7 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, $"Unexpected error while trying to delete file '{path}':");
+            Logger.LogCritical(ex, $"Unexpected error while trying to delete file '{path}':");
             return false;
         }
     }
@@ -159,29 +159,29 @@ public static class FileSystemHelper
 
             if (!IsSafeToDelete(path))
             {
-                _logger.LogError($"Refusing to delete directory '{path}' because it is not considered safe to delete.");
+                Logger.LogError($"Refusing to delete directory '{path}' because it is not considered safe to delete.");
                 return false;
             }
 
-            var homeDir = OSHelper.GetHomeDirectory();
+            var homeDir = OsHelper.GetHomeDirectory();
             if (string.Equals(path, homeDir, StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogError($"Refusing to delete directory '{path}' because it is the user's home directory.");
+                Logger.LogError($"Refusing to delete directory '{path}' because it is the user's home directory.");
                 return false;
             }
 
-            var programsDir = OSHelper.GetProgramsDirectory();
+            var programsDir = OsHelper.GetProgramsDirectory();
             if (string.Equals(path, programsDir, StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogError(
+                Logger.LogError(
                     $"Refusing to delete directory '{path}' because it is the system's programs directory.");
                 return false;
             }
 
-            var desktopDir = OSHelper.GetDesktopDirectory();
+            var desktopDir = OsHelper.GetDesktopDirectory();
             if (string.Equals(path, desktopDir, StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogError($"Refusing to delete directory '{path}' because it is the user's desktop directory.");
+                Logger.LogError($"Refusing to delete directory '{path}' because it is the user's desktop directory.");
                 return false;
             }
 
@@ -191,7 +191,7 @@ public static class FileSystemHelper
             foreach (var file in files)
                 if (!DeleteFile(file.FullName))
                 {
-                    _logger.LogError(
+                    Logger.LogError(
                         $"Failed to delete file '{file.FullName}' while deleting directory '{path}'. Aborting directory deletion.");
                     return false;
                 }
@@ -211,7 +211,7 @@ public static class FileSystemHelper
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, $"Unexpected error while trying to delete subdirectory '{dir}':");
+                    Logger.LogError(ex, $"Unexpected error while trying to delete subdirectory '{dir}':");
                     return false;
                 }
 
@@ -220,7 +220,7 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, $"Unexpected error while trying to delete directory '{path}':");
+            Logger.LogCritical(ex, $"Unexpected error while trying to delete directory '{path}':");
             return false;
         }
     }
@@ -324,7 +324,7 @@ public static class FileSystemHelper
     {
         try
         {
-            if (OSHelper.GetOperatingSystem() == EOperatingSystem.UNKNOWN)
+            if (OsHelper.GetOperatingSystem() == EOperatingSystem.UNKNOWN)
                 return true;
 
             var currentMode = File.GetUnixFileMode(path);
@@ -337,7 +337,7 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, $"Failed to make '{path}' executable:");
+            Logger.LogCritical(ex, $"Failed to make '{path}' executable:");
             return false;
         }
     }
@@ -365,7 +365,7 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, $"Failed to following file readonly {pathToFile}:");
+            Logger.LogCritical(ex, $"Failed to following file readonly {pathToFile}:");
             return false;
         }
     }
@@ -392,7 +392,7 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, $"Failed to following file writable {pathToFile}:");
+            Logger.LogCritical(ex, $"Failed to following file writable {pathToFile}:");
             return false;
         }
     }
@@ -421,7 +421,7 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Unexpected error while testing write permissions at {targetDir}:");
+            Logger.LogError(ex, $"Unexpected error while testing write permissions at {targetDir}:");
             return false;
         }
     }
@@ -455,7 +455,7 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Unexpected error while testing write permissions at {targetDir}:");
+            Logger.LogError(ex, $"Unexpected error while testing write permissions at {targetDir}:");
             return false;
         }
     }
@@ -475,7 +475,7 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Unexpected error while checking free space at {targetDir}:");
+            Logger.LogError(ex, $"Unexpected error while checking free space at {targetDir}:");
             return false;
         }
     }
@@ -490,7 +490,7 @@ public static class FileSystemHelper
     /// <param name="path">The path of the file to check.</param>
     /// <param name="compareHash">The SHA1 hash to compare against. If null or empty, the method returns true.</param>
     /// <returns>True if the file's hash matches the given hash; otherwise, false.</returns>
-    public static bool CheckSHA1(string path, string? compareHash)
+    public static bool CheckSha1(string path, string? compareHash)
     {
         if (string.IsNullOrEmpty(compareHash))
             return true;
@@ -509,8 +509,8 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, "Failed to check SHA1 hash:");
-            _logger.LogError(ex.ToString());
+            Logger.LogCritical(ex, "Failed to check SHA1 hash:");
+            Logger.LogError(ex.ToString());
             return false;
         }
     }
@@ -525,7 +525,7 @@ public static class FileSystemHelper
     /// <returns>
     ///     True if the file's hash matches the given hash; otherwise, false.
     /// </returns>
-    public static bool CheckSHA256(string path, string? compareHash)
+    public static bool CheckSha256(string path, string? compareHash)
     {
         if (string.IsNullOrEmpty(compareHash))
             return true;
@@ -544,8 +544,8 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, "Failed to check SHA256 hash:");
-            _logger.LogError(ex.ToString());
+            Logger.LogCritical(ex, "Failed to check SHA256 hash:");
+            Logger.LogError(ex.ToString());
             return false;
         }
     }
@@ -568,18 +568,18 @@ public static class FileSystemHelper
         var parts = digest.Split(':', 2);
         if (parts.Length < 2)
         {
-            _logger.LogError($"Invalid digest format: '{digest}'. Expected format is 'type:hash'.");
+            Logger.LogError($"Invalid digest format: '{digest}'. Expected format is 'type:hash'.");
             return false;
         }
 
         switch (parts[0].ToLower())
         {
             case "sha1":
-                return CheckSHA1(path, parts[1]);
+                return CheckSha1(path, parts[1]);
             case "sha256":
-                return CheckSHA256(path, parts[1]);
+                return CheckSha256(path, parts[1]);
             default:
-                _logger.LogError($"Unsupported digest type '{parts[0]}' in digest string '{digest}'.");
+                Logger.LogError($"Unsupported digest type '{parts[0]}' in digest string '{digest}'.");
                 return false;
         }
     }
@@ -597,8 +597,8 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, "Failed to compute file hash:");
-            _logger.LogError(ex.ToString());
+            Logger.LogCritical(ex, "Failed to compute file hash:");
+            Logger.LogError(ex.ToString());
             return null;
         }
     }
@@ -622,8 +622,8 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, "Failed to compute file hash:");
-            _logger.LogError(ex.ToString());
+            Logger.LogCritical(ex, "Failed to compute file hash:");
+            Logger.LogError(ex.ToString());
             return null;
         }
     }
@@ -646,8 +646,8 @@ public static class FileSystemHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, "Failed to compute content hash:");
-            _logger.LogError(ex.ToString());
+            Logger.LogCritical(ex, "Failed to compute content hash:");
+            Logger.LogError(ex.ToString());
             return null;
         }
     }

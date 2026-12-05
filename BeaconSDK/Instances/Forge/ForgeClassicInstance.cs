@@ -66,15 +66,15 @@ public class ForgeClassicInstance(
             var progress = new Progress<double>();
             progress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FORGE_INSTALLER, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FORGE_INSTALLER, e);
             };
 
             await httpService.DownloadFileAsync(
-                string.Format(_appConfiguration.Endpoints.Forge.InstallerJarUrl, forgeVersionName), installerJarPath,
+                string.Format(AppConfiguration.Endpoints.Forge.InstallerJarUrl, forgeVersionName), installerJarPath,
                 null, progress, cancellationToken);
 
             // Extract Installer
-            _progressReporter?.Report(EProgressKind.INSTANCE_EXTRACTING_INSTALLER, 0);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_EXTRACTING_INSTALLER, 0);
             await ZipFile.ExtractToDirectoryAsync(installerJarPath, installerDir, cancellationToken);
 
             // Move install_profile.json
@@ -82,11 +82,11 @@ public class ForgeClassicInstance(
             if (File.Exists(source))
                 File.Move(source, installerProfilePath, true);
             else
-                _logger.LogError("Install profile JSON file not found in the forge installer directory.");
+                Logger.LogError("Install profile JSON file not found in the forge installer directory.");
 
             // Extract universal jar
             var universalJarPath = Path.Combine(installerDir, universalFormatName);
-            _logger.LogDebug("Checking for universal jar at: " + universalJarPath);
+            Logger.LogDebug("Checking for universal jar at: " + universalJarPath);
             if (File.Exists(universalJarPath))
             {
                 var universalDir = Path.Combine(tempDir,
@@ -108,7 +108,7 @@ public class ForgeClassicInstance(
             }
             else
             {
-                _logger.LogWarning(
+                Logger.LogWarning(
                     "Forge universal jar not found in the installer directory. This may indicate an issue with the installer.");
             }
 
@@ -165,7 +165,7 @@ public class ForgeClassicInstance(
                 });
             }
 
-            _progressReporter?.Report(EProgressKind.INSTANCE_BUILDING_ARGUMENTS, 0);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_BUILDING_ARGUMENTS, 0);
             // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             if (forgeVersionMeta.MinecraftArguments != null)
                 MinecraftVersionMeta.ArgumentsLegacy = forgeVersionMeta.MinecraftArguments;
@@ -193,7 +193,7 @@ public class ForgeClassicInstance(
                 if (Directory.Exists(vanillaMetaDir))
                     FileSystemHelper.DeleteDirectory(vanillaMetaDir);
                 else
-                    _logger.LogWarning(
+                    Logger.LogWarning(
                         "META-INF directory not found in the vanilla jar. This may indicate an issue with the jar file.");
 
                 // Extract universal jar
@@ -223,10 +223,10 @@ public class ForgeClassicInstance(
             if (File.Exists(libraryTargetPath))
                 continue;
 
-            if (!_appConfiguration.Libraries.Forge.TryGetValue(library, out var libraryEntry) ||
+            if (!AppConfiguration.Libraries.Forge.TryGetValue(library, out var libraryEntry) ||
                 string.IsNullOrEmpty(libraryEntry.Url))
             {
-                _logger.LogWarning($"The '{library}' library URL is missing in the configuration file.");
+                Logger.LogWarning($"The '{library}' library URL is missing in the configuration file.");
                 continue;
             }
 

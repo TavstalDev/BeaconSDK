@@ -39,7 +39,7 @@ public class AccountTests
     public void SetAccessToken_WithPlainTextInput_EncryptsInput()
     {
         Assert.SkipUnless(
-            Tavstal.BeaconSDK.Helpers.Platform.OSHelper.GetOperatingSystem() == EOperatingSystem.LINUX,
+            Tavstal.BeaconSDK.Helpers.Platform.OsHelper.GetOperatingSystem() == EOperatingSystem.LINUX,
             "Host-pinned: the no-provider encryption fallback only works on Linux/macOS hosts.");
 
         var encryption = new EncryptionService(new CapturingBeaconLogger<EncryptionService>(), ModelFactory.CreateAppConfiguration());

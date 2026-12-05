@@ -87,7 +87,7 @@ public class MicrosoftAuthService : IMicrosoftAuthService
         }
 
         var authUrl = _config.Endpoints.Microsoft.MakeMicrosoftAuthUrl(_config.Auth.MicrosoftClientId, _redirectAuthenticateUrl);
-        OSHelper.OpenUrl(authUrl);
+        OsHelper.OpenUrl(authUrl);
     }
 
     /// <inheritdoc />

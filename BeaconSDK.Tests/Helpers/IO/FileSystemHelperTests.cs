@@ -4,10 +4,10 @@ namespace Tavstal.BeaconSDK.Tests.Helpers.IO;
 
 public class FileSystemHelperTests
 {
-    private readonly ITestOutputHelper output;
+    private readonly ITestOutputHelper _output;
     public FileSystemHelperTests(ITestOutputHelper output)
     {
-        this.output = output;
+        this._output = output;
     }
 
     [Theory(DisplayName = "GetFormattedSize returns binary units")]
@@ -87,7 +87,7 @@ public class FileSystemHelperTests
         try
         {
             await File.WriteAllTextAsync(fileName, "test", TestContext.Current.CancellationToken);
-            var result = FileSystemHelper.CheckSHA1(fileName, string.Empty);
+            var result = FileSystemHelper.CheckSha1(fileName, string.Empty);
             Assert.True(result);
         }
         finally
@@ -104,7 +104,7 @@ public class FileSystemHelperTests
         try
         {
             await File.WriteAllTextAsync(fileName, "test", TestContext.Current.CancellationToken);
-            var result = FileSystemHelper.CheckSHA1(fileName, "A94a8fe5ccb19ba61c4c0873d391e987982fbbd3");
+            var result = FileSystemHelper.CheckSha1(fileName, "A94a8fe5ccb19ba61c4c0873d391e987982fbbd3");
             Assert.False(result);
         }
         finally
@@ -126,7 +126,7 @@ public class FileSystemHelperTests
             await File.WriteAllTextAsync(fileName, "test", TestContext.Current.CancellationToken);
             bool result = FileSystemHelper.CompressFile(fileName, compressedFileName, shouldDeleteSource);
             Assert.True(result);
-            output.WriteLine($"Does source exist? {File.Exists(fileName)}");
+            _output.WriteLine($"Does source exist? {File.Exists(fileName)}");
         }
         finally
         {

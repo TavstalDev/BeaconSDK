@@ -17,7 +17,7 @@ public static class GameHelper
     ///     <c>true</c> if <paramref name="versionA" /> is newer than <paramref name="versionB" />; otherwise,
     ///     <c>false</c>.
     /// </returns>
-    public static bool isNewer(string versionA, string versionB)
+    public static bool IsNewer(string versionA, string versionB)
     {
         var verA = ParseVersionString(versionA);
         var verB = ParseVersionString(versionB);
@@ -61,9 +61,9 @@ public static class GameHelper
     /// </summary>
     /// <param name="username">The username of the offline player.</param>
     /// <returns>A <see cref="string" /> representing the UUID of the offline player.</returns>
-    public static string GetOfflinePlayerUUID(string username)
+    public static string GetOfflinePlayerUuid(string username)
     {
-        return GetPlayerUUID($"OfflinePlayer:{username}");
+        return GetPlayerUuid($"OfflinePlayer:{username}");
     }
 
     /// <summary>
@@ -71,7 +71,7 @@ public static class GameHelper
     /// </summary>
     /// <param name="username">The username of the player.</param>
     /// <returns>A <see cref="string" /> representing the UUID of the player.</returns>
-    private static string GetPlayerUUID(string username)
+    private static string GetPlayerUuid(string username)
     {
         var rawresult = MD5.HashData(Encoding.UTF8.GetBytes(username));
         //set the version to 3 -> Name based md5 hash

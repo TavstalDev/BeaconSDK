@@ -80,8 +80,8 @@ public class JavaService : IJavaService
                 }
             }
 
-            var operatingSystem = OSHelper.GetOperatingSystem();
-            var isArmBased = OSHelper.IsArmBased();
+            var operatingSystem = OsHelper.GetOperatingSystem();
+            var isArmBased = OsHelper.IsArmBased();
             if (!_mirrorConfig.Mirrors.TryGetValue(operatingSystem, out var osMirrors))
             {
                 _logger.LogWarning($"Failed to get java mirrors for {operatingSystem} OS.");
@@ -140,7 +140,7 @@ public class JavaService : IJavaService
 
 
                 string javaExecutablePath;
-                if (OSHelper.GetOperatingSystem() != EOperatingSystem.WINDOWS)
+                if (OsHelper.GetOperatingSystem() != EOperatingSystem.WINDOWS)
                 {
                     javaExecutablePath = Path.Combine(finalDir, "bin", "java");
                     if (!File.Exists(javaExecutablePath))
@@ -296,7 +296,7 @@ public class JavaService : IJavaService
             return _cachedJavaVersions;
 
         List<JavaVersion> javaVersions = [];
-        var javaPaths = GetJavaPaths(OSHelper.GetOperatingSystem(), instanceJavaDir);
+        var javaPaths = GetJavaPaths(OsHelper.GetOperatingSystem(), instanceJavaDir);
 
         foreach (var path in javaPaths)
         {

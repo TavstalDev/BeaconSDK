@@ -54,16 +54,16 @@ public class ForgeModernInstance(
             var progress = new Progress<double>();
             progress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FORGE_INSTALLER, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FORGE_INSTALLER, e);
             };
 
             await httpService.DownloadFileAsync(
-                string.Format(_appConfiguration.Endpoints.Forge.InstallerJarUrl,
+                string.Format(AppConfiguration.Endpoints.Forge.InstallerJarUrl,
                     $"{VersionData.MinecraftVersion}-{VersionData.CustomVersion}"), installerJarPath,
                 null, progress, cancellationToken);
 
             // Extract Installer
-            _progressReporter?.Report(EProgressKind.INSTANCE_EXTRACTING_INSTALLER, 0);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_EXTRACTING_INSTALLER, 0);
             await ZipFile.ExtractToDirectoryAsync(installerJarPath, installerDir, cancellationToken);
 
             // Move install_profile.json
@@ -71,14 +71,14 @@ public class ForgeModernInstance(
             if (File.Exists(source))
                 File.Move(source, installerProfilePath);
             else
-                _logger.LogError("Install profile JSON file not found in the forge installer directory.");
+                Logger.LogError("Install profile JSON file not found in the forge installer directory.");
 
             // Move version.json
             source = Path.Combine(installerDir, "version.json");
             if (File.Exists(source))
                 File.Move(source, VersionData.CustomJsonPath!);
             else
-                _logger.LogError("Install version JSON file not found in the forge installer directory.");
+                Logger.LogError("Install version JSON file not found in the forge installer directory.");
 
             // Extract Maven
             source = Path.Combine(installerDir, "maven");
@@ -102,12 +102,12 @@ public class ForgeModernInstance(
             throw new FileNotFoundException("Failed to get the forge install profile meta.");
 
         // Install Libraries From Install Profile
-        _progressReporter?.Report(EProgressKind.INSTANCE_READING_LIBRARIES, 0);
+        ProgressReporter?.Report(EProgressKind.INSTANCE_READING_LIBRARIES, 0);
         foreach (var libMeta in installProfile.Libraries)
         {
             if (libMeta.Downloads.Artifact == null)
             {
-                _logger.LogWarning($"Library {libMeta.Name} does not have an artifact to download.");
+                Logger.LogWarning($"Library {libMeta.Name} does not have an artifact to download.");
                 continue;
             }
 
@@ -124,14 +124,14 @@ public class ForgeModernInstance(
 
             if (string.IsNullOrEmpty(libMeta.Downloads.Artifact.Url))
             {
-                _logger.LogWarning($"Library {libMeta.Name} does not have a download URL.");
+                Logger.LogWarning($"Library {libMeta.Name} does not have a download URL.");
                 continue;
             }
 
             var libProgress = new Progress<double>();
             libProgress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_LIBRARIES, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_LIBRARIES, e);
             };
 
             await httpService.DownloadFileAsync(libMeta.Downloads.Artifact.Url, libraryPath,
@@ -139,7 +139,7 @@ public class ForgeModernInstance(
         }
 
         // Map and start processors
-        _progressReporter?.Report(EProgressKind.INSTANCE_BUILDING_FORGE, 0);
+        ProgressReporter?.Report(EProgressKind.INSTANCE_BUILDING_FORGE, 0);
         if (File.Exists(installerJarPath))
             await MapAndStartProcessors(installProfile, installerDir);
 
@@ -148,7 +148,7 @@ public class ForgeModernInstance(
             File.Copy(VersionData.VanillaJarPath, VersionData.CustomJarPath!, true);
 
         // Add launch arguments
-        _progressReporter?.Report(EProgressKind.INSTANCE_BUILDING_ARGUMENTS, 0);
+        ProgressReporter?.Report(EProgressKind.INSTANCE_BUILDING_ARGUMENTS, 0);
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (forgeVersionMeta.Arguments != null)
         {

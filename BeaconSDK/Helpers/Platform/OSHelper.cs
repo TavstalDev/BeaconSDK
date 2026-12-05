@@ -13,11 +13,11 @@ namespace Tavstal.BeaconSDK.Helpers.Platform;
 /// <summary>
 ///     Provides helper methods for operating system-related functionality.
 /// </summary>
-public static class OSHelper
+public static class OsHelper
 {
     private const int Windows11MajorVersion = 10;
     private const int Windows11MinimumBuild = 22000;
-    private static readonly IBeaconLogger _logger = new BeaconLogger(nameof(OSHelper), LogLevel.Error);
+    private static readonly IBeaconLogger Logger = new BeaconLogger(nameof(OsHelper), LogLevel.Error);
 
     /// <summary>
     ///     Determines the operating system type.
@@ -233,7 +233,7 @@ public static class OSHelper
                 case EOperatingSystem.UNKNOWN:
                 default:
                 {
-                    _logger.LogWarning("Unsupported operating system for opening URLs.");
+                    Logger.LogWarning("Unsupported operating system for opening URLs.");
                     return false;
                 }
             }
@@ -244,7 +244,7 @@ public static class OSHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, "Failed to open the website after installation:");
+            Logger.LogCritical(ex, "Failed to open the website after installation:");
             return false;
         }
     }

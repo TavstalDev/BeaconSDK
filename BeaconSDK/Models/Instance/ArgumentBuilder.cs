@@ -11,7 +11,7 @@ namespace Tavstal.BeaconSDK.Models.Instance;
 public class ArgumentBuilder
 {
     private readonly List<string> _classPath = [];
-    private readonly string _classPathSeparator = OSHelper.GetOperatingSystem() == EOperatingSystem.WINDOWS ? ";" : ":";
+    private readonly string _classPathSeparator = OsHelper.GetOperatingSystem() == EOperatingSystem.WINDOWS ? ";" : ":";
     private readonly List<LaunchArg> _gameArguments = [];
     private readonly List<LaunchArg> _jvmArguments = [];
     private readonly List<LaunchArg> _jvmArgumentsBeforeClassPath = [];
@@ -55,7 +55,7 @@ public class ArgumentBuilder
             { "${assets_root}", QuoteIfNeeded(pathDetails.AssetsDir) },
             { "${library_directory}", pathDetails.LibrariesDir },
             { "${assets_index_name}", assetIndexId },
-            { "${auth_uuid}", clientDetails.UUID },
+            { "${auth_uuid}", clientDetails.Uuid },
             { "${auth_player_name}", clientDetails.DisplayName },
             { "${auth_access_token}", token },
             { "${auth_session}", token },
@@ -190,7 +190,7 @@ public class ArgumentBuilder
     public (string jvmArgs, string gameArgs) Build()
     {
         var classpath = string.Join(_classPathSeparator, _classPath);
-        if (OSHelper.GetOperatingSystem() == EOperatingSystem.WINDOWS)
+        if (OsHelper.GetOperatingSystem() == EOperatingSystem.WINDOWS)
             classpath = classpath.Replace(@"\", @"\\");
 
         if (UseClasspathFile)

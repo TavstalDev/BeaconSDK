@@ -39,7 +39,7 @@ public class FabricInstance(
         if (ArgumentBuilder == null)
             throw new InvalidOperationException($"{nameof(ArgumentBuilder)} is null.");
 
-        _progressReporter?.Report(EProgressKind.INSTANCE_READING_MANIFEST, 0);
+        ProgressReporter?.Report(EProgressKind.INSTANCE_READING_MANIFEST, 0);
 
         // Create versionDir in the versions folder
         Directory.CreateDirectory(VersionData.CustomVersionDirectory!);
@@ -53,10 +53,10 @@ public class FabricInstance(
             var progress = new Progress<double>();
             progress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_VERSION_JSON, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_VERSION_JSON, e);
             };
 
-            var fabricVersionJsonUrl = string.Format(_appConfiguration.Endpoints.Fabric.LoaderJsonUrl, VersionData.MinecraftVersion,
+            var fabricVersionJsonUrl = string.Format(AppConfiguration.Endpoints.Fabric.LoaderJsonUrl, VersionData.MinecraftVersion,
                 VersionData.CustomVersion);
 
             var resultJson = await httpService.GetStringAsync(fabricVersionJsonUrl, progress, cancellationToken);
@@ -66,35 +66,35 @@ public class FabricInstance(
             await File.WriteAllTextAsync(VersionData.CustomJsonPath!, resultJson, cancellationToken);
 
             // Add the libraries
-            _progressReporter?.Report(EProgressKind.INSTANCE_READING_VERSION_JSON, 0);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_READING_VERSION_JSON, 0);
             fabricVersionMeta =
                 JsonSerializer.Deserialize<FabricVersionMeta>(resultJson, CoreJsonContext.Default.FabricVersionMeta);
             if (fabricVersionMeta == null)
             {
                 FileSystemHelper.DeleteFile(VersionData
                     .CustomJsonPath!); // Delete it because this part won't be executed again if it exists
-                _logger.LogError("Fabric version meta is null after deserialization. Invalid JSON format.");
+                Logger.LogError("Fabric version meta is null after deserialization. Invalid JSON format.");
                 return null;
             }
 
             foreach (var lib in fabricVersionMeta.Libraries)
                 localLibraries.Add(new LibraryMeta(lib.Name,
-                    new LibraryDownloads(new Artifact(lib.GetPath(), lib.Sha1, lib.Size, lib.GetURL()), null), []));
+                    new LibraryDownloads(new Artifact(lib.GetPath(), lib.Sha1, lib.Size, lib.GetUrl()), null), []));
         }
         else
         {
-            _progressReporter?.Report(EProgressKind.INSTANCE_READING_VERSION_JSON, 0);
+            ProgressReporter?.Report(EProgressKind.INSTANCE_READING_VERSION_JSON, 0);
             fabricVersionMeta = await JsonHelper.ReadJsonFileAsync<FabricVersionMeta>(VersionData.CustomJsonPath!,
                 CoreJsonContext.Default.FabricVersionMeta, cancellationToken);
             if (fabricVersionMeta == null)
             {
-                _logger.LogError("Fabric version meta is null after deserialization. Invalid JSON format.");
+                Logger.LogError("Fabric version meta is null after deserialization. Invalid JSON format.");
                 return null;
             }
 
             foreach (var lib in fabricVersionMeta.Libraries)
                 localLibraries.Add(new LibraryMeta(lib.Name,
-                    new LibraryDownloads(new Artifact(lib.GetPath(), lib.Sha1, lib.Size, lib.GetURL()), null), []));
+                    new LibraryDownloads(new Artifact(lib.GetPath(), lib.Sha1, lib.Size, lib.GetUrl()), null), []));
         }
 
 
@@ -109,10 +109,10 @@ public class FabricInstance(
             var progress = new Progress<double>();
             progress.ProgressChanged += (_, e) =>
             {
-                _progressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FABRIC_LOADER, e);
+                ProgressReporter?.Report(EProgressKind.INSTANCE_DOWNLOADING_FABRIC_LOADER, e);
             };
-            _logger.LogDebug("Downloading fabric loader jar...");
-            await httpService.DownloadFileAsync(string.Format(_appConfiguration.Endpoints.Fabric.LoaderJarUrl, VersionData.CustomVersion),
+            Logger.LogDebug("Downloading fabric loader jar...");
+            await httpService.DownloadFileAsync(string.Format(AppConfiguration.Endpoints.Fabric.LoaderJarUrl, VersionData.CustomVersion),
                 loaderJarPath, null, progress, cancellationToken);
         }
 

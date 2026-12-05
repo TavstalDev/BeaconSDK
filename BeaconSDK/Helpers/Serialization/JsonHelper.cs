@@ -16,13 +16,13 @@ namespace Tavstal.BeaconSDK.Helpers.Serialization;
 /// </summary>
 public static class JsonHelper
 {
-    private const int _maxRetries = 5;
-    private static readonly IBeaconLogger _logger = new BeaconLogger(nameof(JsonHelper), LogLevel.Error);
+    private const int MaxRetries = 5;
+    private static readonly IBeaconLogger Logger = new BeaconLogger(nameof(JsonHelper), LogLevel.Error);
 
-    private static readonly ConcurrentDictionary<string, LockEntry> _fileLocks =
+    private static readonly ConcurrentDictionary<string, LockEntry> FileLocks =
         new(StringComparer.OrdinalIgnoreCase);
 
-    private static readonly TimeSpan _retryDelay = TimeSpan.FromMilliseconds(1000);
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(1000);
 
     /// <summary>
     ///     Writes an object to a file as JSON using an atomic write pattern with retries and a per-path semaphore to
@@ -42,17 +42,17 @@ public static class JsonHelper
         try
         {
             fileLock.RefCount++;
-            lockTaken = fileLock.Semaphore.Wait(_retryDelay);
+            lockTaken = fileLock.Semaphore.Wait(RetryDelay);
             if (!lockTaken)
             {
-                _logger.LogError($"Failed to acquire file lock for sync write to {path} within {_retryDelay}.");
+                Logger.LogError($"Failed to acquire file lock for sync write to {path} within {RetryDelay}.");
                 return false;
             }
 
             CreateDirectory(path);
 
             tempPath = GetTempPath(path);
-            for (var i = 0; i < _maxRetries; i++)
+            for (var i = 0; i < MaxRetries; i++)
             {
                 try
                 {
@@ -67,7 +67,7 @@ public static class JsonHelper
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, $"Failed to delete file {path}:");
+                    Logger.LogError(ex, $"Failed to delete file {path}:");
                     FileSystemHelper.DeleteFile(tempPath);
                 }
             }
@@ -78,7 +78,7 @@ public static class JsonHelper
         {
             if (!string.IsNullOrEmpty(tempPath) && File.Exists(tempPath))
                 FileSystemHelper.DeleteFile(tempPath);
-            _logger.LogCritical(ex, $"Error in WriteJsonFile<T> {path}:");
+            Logger.LogCritical(ex, $"Error in WriteJsonFile<T> {path}:");
             return false;
         }
         finally
@@ -89,11 +89,11 @@ public static class JsonHelper
                     fileLock.Semaphore.Release();
                     fileLock.RefCount--;
                     if (fileLock.RefCount == 0)
-                        _fileLocks.TryRemove(path, out _);
+                        FileLocks.TryRemove(path, out _);
                 }
                 catch (SemaphoreFullException ex)
                 {
-                    _logger.LogError(ex, $"Attempted to release semaphore for {path} but it was already at max count.");
+                    Logger.LogError(ex, $"Attempted to release semaphore for {path} but it was already at max count.");
                 }
         }
     }
@@ -121,17 +121,17 @@ public static class JsonHelper
         {
             // Attempt to acquire the per-path semaphore with the specified timeout.
             fileLock.RefCount++;
-            lockTaken = await fileLock.Semaphore.WaitAsync(_retryDelay, cancellationToken);
+            lockTaken = await fileLock.Semaphore.WaitAsync(RetryDelay, cancellationToken);
             if (!lockTaken)
             {
-                _logger.LogError($"Failed to acquire file lock for {path} within {_retryDelay}.");
+                Logger.LogError($"Failed to acquire file lock for {path} within {RetryDelay}.");
                 return false;
             }
 
             CreateDirectory(path);
 
             tempPath = GetTempPath(path);
-            for (var i = 0; i < _maxRetries; i++)
+            for (var i = 0; i < MaxRetries; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 try
@@ -147,21 +147,21 @@ public static class JsonHelper
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, $"Failed to write temporary file {tempPath}:");
+                    Logger.LogError(ex, $"Failed to write temporary file {tempPath}:");
                     FileSystemHelper.DeleteFile(tempPath);
-                    if (_maxRetries - 1 > i)
-                        await Task.Delay(_retryDelay, cancellationToken);
+                    if (MaxRetries - 1 > i)
+                        await Task.Delay(RetryDelay, cancellationToken);
                 }
             }
 
-            _logger.LogError($"Failed to write file {path} after {_maxRetries} attempts.");
+            Logger.LogError($"Failed to write file {path} after {MaxRetries} attempts.");
             return false;
         }
         catch (Exception ex)
         {
             if (!string.IsNullOrEmpty(tempPath) && File.Exists(tempPath))
                 FileSystemHelper.DeleteFile(tempPath);
-            _logger.LogCritical(ex, $"Error in WriteJsonFileAsync<T> {path}:");
+            Logger.LogCritical(ex, $"Error in WriteJsonFileAsync<T> {path}:");
             return false;
         }
         finally
@@ -172,11 +172,11 @@ public static class JsonHelper
                     fileLock.Semaphore.Release();
                     fileLock.RefCount--;
                     if (fileLock.RefCount == 0)
-                        _fileLocks.TryRemove(path, out _);
+                        FileLocks.TryRemove(path, out _);
                 }
                 catch (SemaphoreFullException ex)
                 {
-                    _logger.LogError(ex, $"Attempted to release semaphore for {path} but it was already at max count.");
+                    Logger.LogError(ex, $"Attempted to release semaphore for {path} but it was already at max count.");
                 }
         }
     }
@@ -197,10 +197,10 @@ public static class JsonHelper
         {
             // Attempt to acquire the per-path semaphore with the specified timeout.
             fileLock.RefCount++;
-            lockTaken = fileLock.Semaphore.Wait(_retryDelay);
+            lockTaken = fileLock.Semaphore.Wait(RetryDelay);
             if (!lockTaken)
             {
-                _logger.LogError($"Failed to acquire file lock for {path} within {_retryDelay}.");
+                Logger.LogError($"Failed to acquire file lock for {path} within {RetryDelay}.");
                 return default;
             }
 
@@ -213,7 +213,7 @@ public static class JsonHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, $"Error in ReadJsonFile<T> {path}:");
+            Logger.LogCritical(ex, $"Error in ReadJsonFile<T> {path}:");
             return default;
         }
         finally
@@ -224,11 +224,11 @@ public static class JsonHelper
                     fileLock.Semaphore.Release();
                     fileLock.RefCount--;
                     if (fileLock.RefCount == 0)
-                        _fileLocks.TryRemove(path, out _);
+                        FileLocks.TryRemove(path, out _);
                 }
                 catch (SemaphoreFullException ex)
                 {
-                    _logger.LogError(ex, $"Attempted to release semaphore for {path} but it was already at max count.");
+                    Logger.LogError(ex, $"Attempted to release semaphore for {path} but it was already at max count.");
                 }
         }
     }
@@ -251,10 +251,10 @@ public static class JsonHelper
         {
             // Attempt to acquire the per-path semaphore with the specified timeout.
             fileLock.RefCount++;
-            lockTaken = await fileLock.Semaphore.WaitAsync(_retryDelay, cancellationToken);
+            lockTaken = await fileLock.Semaphore.WaitAsync(RetryDelay, cancellationToken);
             if (!lockTaken)
             {
-                _logger.LogError($"Failed to acquire file lock for {path} within {_retryDelay}.");
+                Logger.LogError($"Failed to acquire file lock for {path} within {RetryDelay}.");
                 return default;
             }
 
@@ -267,7 +267,7 @@ public static class JsonHelper
         }
         catch (Exception ex)
         {
-            _logger.LogCritical(ex, $"Error in ReadJsonFileAsync<T> {path}:");
+            Logger.LogCritical(ex, $"Error in ReadJsonFileAsync<T> {path}:");
             return default;
         }
         finally
@@ -278,11 +278,11 @@ public static class JsonHelper
                     fileLock.Semaphore.Release();
                     fileLock.RefCount--;
                     if (fileLock.RefCount == 0)
-                        _fileLocks.TryRemove(path, out _);
+                        FileLocks.TryRemove(path, out _);
                 }
                 catch (SemaphoreFullException ex)
                 {
-                    _logger.LogError(ex, $"Attempted to release semaphore for {path} but it was already at max count.");
+                    Logger.LogError(ex, $"Attempted to release semaphore for {path} but it was already at max count.");
                 }
         }
     }
@@ -298,7 +298,7 @@ public static class JsonHelper
     private static LockEntry GetFileLock(string path)
     {
         var fullPath = Path.GetFullPath(path);
-        return _fileLocks.GetOrAdd(fullPath, _ => new LockEntry());
+        return FileLocks.GetOrAdd(fullPath, _ => new LockEntry());
     }
 
     /// <summary>

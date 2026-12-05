@@ -26,7 +26,7 @@ public class FabricLibrary
     /// <summary>
     ///     Gets or sets the Maven coordinate of the library in the form "group:artifact:version".
     ///     Example: "net.fabricmc:fabric-loader:0.14.8".
-    ///     This value is parsed by <see cref="GetURL" /> and <see cref="GetPath" />.
+    ///     This value is parsed by <see cref="GetUrl" /> and <see cref="GetPath" />.
     /// </summary>
     [JsonPropertyName("name")]
     public string Name { get; set; }
@@ -34,7 +34,7 @@ public class FabricLibrary
     /// <summary>
     ///     Gets or sets the base URL for the repository that hosts the artifact.
     ///     Example: "https://maven.fabricmc.net/".
-    ///     The final artifact URL returned by <see cref="GetURL" /> is <c>Url + path</c>.
+    ///     The final artifact URL returned by <see cref="GetUrl" /> is <c>Url + path</c>.
     /// </summary>
     [JsonPropertyName("url")]
     public string Url { get; set; }
@@ -84,7 +84,7 @@ public class FabricLibrary
     /// <exception cref="FormatException">
     ///     Thrown when <see cref="Name" /> is not a valid Maven coordinate in the form "group:artifact:version".
     /// </exception>
-    public string GetURL()
+    public string GetUrl()
     {
         var parts = Name.Split(':');
         if (parts.Length != 3)

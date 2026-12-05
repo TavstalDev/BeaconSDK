@@ -213,7 +213,7 @@ public class ArgumentMeta
                 return null;
 
             var localResult = false;
-            var operatingSystem = OSHelper.GetOperatingSystem();
+            var operatingSystem = OsHelper.GetOperatingSystem();
             foreach (var rule in rules)
             {
                 if (string.IsNullOrEmpty(rule.Os?.Name))
@@ -222,7 +222,7 @@ public class ArgumentMeta
                     continue;
                 }
 
-                if (rule.Os.Name == "x86" && !OSHelper.Is64BitOperatingSystem())
+                if (rule.Os.Name == "x86" && !OsHelper.Is64BitOperatingSystem())
                 {
                     localResult = rule.Action == "allow";
                     continue;

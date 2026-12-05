@@ -3,12 +3,12 @@ using Tavstal.BeaconSDK.Helpers.Platform;
 
 namespace Tavstal.BeaconSDK.Tests.Helpers.Platform;
 
-public class OSHelperTests
+public class OsHelperTests
 {
     [Fact(DisplayName = "GetHomeDirectory returns the user profile on Windows")]
     public void GetHomeDirectory_WindowsBranch_ReturnsUserProfile()
     {
-        var result = OSHelper.GetHomeDirectory(EOperatingSystem.WINDOWS);
+        var result = OsHelper.GetHomeDirectory(EOperatingSystem.WINDOWS);
         Assert.Equal(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), result);
     }
 
@@ -20,7 +20,7 @@ public class OSHelperTests
         try
         {
             Environment.SetEnvironmentVariable("HOME", expected);
-            Assert.Equal(expected, OSHelper.GetHomeDirectory(EOperatingSystem.LINUX));
+            Assert.Equal(expected, OsHelper.GetHomeDirectory(EOperatingSystem.LINUX));
         }
         finally
         {
@@ -36,7 +36,7 @@ public class OSHelperTests
         try
         {
             Environment.SetEnvironmentVariable("XDG_DESKTOP_DIR", expected);
-            Assert.Equal(expected, OSHelper.GetDesktopDirectory(EOperatingSystem.LINUX));
+            Assert.Equal(expected, OsHelper.GetDesktopDirectory(EOperatingSystem.LINUX));
         }
         finally
         {
@@ -47,11 +47,11 @@ public class OSHelperTests
     [Fact(DisplayName = "GetProgramsDirectory returns Applications on macOS and local share applications on Linux")]
     public void GetProgramsDirectory_Macos_ReturnsApplications_Linux_ReturnsLocalShareApplications()
     {
-        Assert.Equal("/Applications", OSHelper.GetProgramsDirectory(EOperatingSystem.MACOS));
+        Assert.Equal("/Applications", OsHelper.GetProgramsDirectory(EOperatingSystem.MACOS));
 
-        string expected = Path.Combine(OSHelper.GetHomeDirectory(EOperatingSystem.LINUX), ".local", "share",
+        string expected = Path.Combine(OsHelper.GetHomeDirectory(EOperatingSystem.LINUX), ".local", "share",
             "applications");
-        Assert.Equal(expected, OSHelper.GetProgramsDirectory(EOperatingSystem.LINUX));
+        Assert.Equal(expected, OsHelper.GetProgramsDirectory(EOperatingSystem.LINUX));
     }
 
     [Theory(DisplayName = "GetPlatformLibraryExtension returns dll/so/dylib per OS")]
@@ -60,13 +60,13 @@ public class OSHelperTests
     [InlineData(EOperatingSystem.MACOS, "dylib")]
     public void GetPlatformLibraryExtension_ReturnsDllSoDylib_PerOs(EOperatingSystem os, string expected)
     {
-        Assert.SkipUnless(OSHelper.GetOperatingSystem() == os, $"Host operating system is not {os}.");
-        Assert.Equal(expected, OSHelper.GetPlatformLibraryExtension());
+        Assert.SkipUnless(OsHelper.GetOperatingSystem() == os, $"Host operating system is not {os}.");
+        Assert.Equal(expected, OsHelper.GetPlatformLibraryExtension());
     }
 
     [Fact(DisplayName = "GetOperatingSystem on the host is not unknown")]
     public void GetOperatingSystem_OnHost_IsNotUnknown()
     {
-        Assert.NotEqual(EOperatingSystem.UNKNOWN, OSHelper.GetOperatingSystem());
+        Assert.NotEqual(EOperatingSystem.UNKNOWN, OsHelper.GetOperatingSystem());
     }
 }

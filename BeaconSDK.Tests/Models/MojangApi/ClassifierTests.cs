@@ -21,7 +21,7 @@ public class ClassifierTests
 
         var native = classifier.GetOsNative();
 
-        switch (OSHelper.GetOperatingSystem())
+        switch (OsHelper.GetOperatingSystem())
         {
             case EOperatingSystem.WINDOWS:
                 Assert.Same(classifier.WindowsNatives, native);
@@ -40,7 +40,7 @@ public class ClassifierTests
     {
         var classifier = CreateClassifier();
 
-        if (OSHelper.GetOperatingSystem() == EOperatingSystem.UNKNOWN)
+        if (OsHelper.GetOperatingSystem() == EOperatingSystem.UNKNOWN)
             Assert.Same(classifier.LinuxNatives, classifier.GetOsNative());
         else
             Assert.Skip("Host OS is known; the UNKNOWN fallback branch cannot be exercised on this host.");

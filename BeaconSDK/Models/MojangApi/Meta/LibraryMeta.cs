@@ -71,7 +71,7 @@ public class LibraryMeta
         if (Rules.Count == 0)
             return true;
 
-        var operatingSystem = OSHelper.GetOperatingSystem();
+        var operatingSystem = OsHelper.GetOperatingSystem();
         foreach (var rule in Rules)
         {
             // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
@@ -88,7 +88,7 @@ public class LibraryMeta
                 continue;
             }
 
-            if (rule.Os.Name == "x86" && !OSHelper.Is64BitOperatingSystem())
+            if (rule.Os.Name == "x86" && !OsHelper.Is64BitOperatingSystem())
             {
                 localResult = rule.Action == "allow";
                 continue;
