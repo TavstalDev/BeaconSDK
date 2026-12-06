@@ -36,6 +36,8 @@ It targets **.NET 10**, is trim/AOT friendly, and integrates with
   and downloads the required JDK automatically.
 - **Launching** - builds JVM and game arguments and starts the game process, with
   start/stop lifecycle and running-process tracking.
+- **Sandboxed launching (experimental)** - optionally runs the game inside a platform
+  sandbox (Windows process container, Bubblewrap on Linux, Seatbelt on macOS).
 - **Progress reporting** - a single `IProgressReporter` surfaces every stage to your UI.
 - **Logging** - `IBeaconLogger<T>` writes to the console or to your host's `ILogger<T>`,
   and `ILogWriter` persists entries through a hosted background writer.
@@ -61,7 +63,7 @@ dotnet add package BeaconSDK
 Or add the package reference directly:
 
 ```xml
-<PackageReference Include="BeaconSDK" Version="0.1.1" />
+<PackageReference Include="BeaconSDK" Version="0.1.5" />
 ```
 
 ---
@@ -132,13 +134,13 @@ public class Launcher(IManifestService manifests,
         // 2. Describe the instance
         var gameDir = Path.Combine(Directory.GetCurrentDirectory(), "game", "instances", mcVersion);
         Directory.CreateDirectory(gameDir);
-        var game = new GameDetails(javaPath: "", 1024, 4096, "", mcVersion, EMinecraftKind.VANILLA,
+        var game = new GameDetails(enableSandbox: false, javaPath: "", 1024, 4096, "", mcVersion, EMinecraftKind.VANILLA,
             customVersion: null, customGameDirectory: gameDir, preLaunchCommand: "",
             wrapperCommands: [], postExitCommand: "", environmentVariables: [], serverAddressToJoin: null);
         var paths = new PathDetails(assetsDir: "game/assets", cacheDir: "game/cache",
-            librariesDir: "game/libs", versionsDir: "game/versions", []);
+            librariesDir: "game/libs", javaDir: "game/java", versionsDir: "game/versions", []);
         var launcherDetails = new LauncherDetails("myLauncher", "1.0.0");
-        var uuid = GameHelper.GetOfflinePlayerUUID(username);
+        var uuid = GameHelper.GetOfflinePlayerUuid(username);
         var client = new ClientDetails(null, username, uuid, isOffline: true);
 
         var instanceConfig = new InstanceConfiguration
