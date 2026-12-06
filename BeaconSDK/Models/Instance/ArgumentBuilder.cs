@@ -191,7 +191,7 @@ public class ArgumentBuilder
     {
         var classpath = string.Join(_classPathSeparator, _classPath);
         if (OsHelper.GetOperatingSystem() == EOperatingSystem.WINDOWS)
-            classpath = classpath.Replace(@"\", @"\\");
+            classpath = classpath.Replace(@"\", @"\\").Replace("/", @"\\");
 
         if (UseClasspathFile)
         {

@@ -457,13 +457,17 @@ public class LibraryDownloadService : ILibraryDownloadService
                     if (lib.Downloads.Classifiers != null)
                     {
                         var classifier = lib.Downloads.Classifiers.GetOsNative();
-                        var libJarFilePath = Path.Combine(libsDir, classifier.Path);
-                        await DownloadNativeFileAsync(classifier.Url, libJarFilePath, classifier.Sha1, versionData.NativesDir,
-                            progressReporter, cancellationToken);
-                        Interlocked.Add(ref downloadedBytes, classifier.Size);
+                        if (classifier != null)
+                        {
+                            var libJarFilePath = Path.Combine(libsDir, classifier.Path);
+                            await DownloadNativeFileAsync(classifier.Url, libJarFilePath, classifier.Sha1,
+                                versionData.NativesDir,
+                                progressReporter, cancellationToken);
+                            Interlocked.Add(ref downloadedBytes, classifier.Size);
 
-                        if (!string.IsNullOrEmpty(libJarFilePath) && !safeClassPath.Contains(libJarFilePath))
-                            safeClassPath.Add(libJarFilePath);
+                            if (!string.IsNullOrEmpty(libJarFilePath) && !safeClassPath.Contains(libJarFilePath))
+                                safeClassPath.Add(libJarFilePath);
+                        }
                     }
                 }
                 finally
@@ -537,6 +541,12 @@ public class LibraryDownloadService : ILibraryDownloadService
     {
         try
         {
+            if (string.IsNullOrEmpty(url))
+            {
+                _logger.LogError($"The url is null or empty: {filePath}");
+                return;
+            }
+
             var libDir = Path.GetDirectoryName(filePath)!;
             Directory.CreateDirectory(libDir);
 

@@ -115,8 +115,6 @@ public class InstanceLaunchService : IInstanceLaunchService
                 if (cmd.Contains("%command%"))
                 {
                     finalCommand += " " + cmd.Replace("%command%", finalJavaPath);
-                    foreach (var arg in ProcessHelper.SplitArguments(args))
-                        finalCommand += " " + arg;
                     commandInjected = true;
                     continue;
                 }
@@ -124,14 +122,19 @@ public class InstanceLaunchService : IInstanceLaunchService
             }
 
             if (!commandInjected)
-            {
                 finalCommand += " " + finalJavaPath;
-                foreach (var arg in ProcessHelper.SplitArguments(args))
-                    finalCommand += " " +arg;
-            }
+
+            if (OsHelper.GetOperatingSystem() == EOperatingSystem.WINDOWS)
+                finalCommand = finalCommand.Replace(@"\", @"\\");
+            var split = ProcessHelper.SplitArguments(finalCommand);
+            finalCommand = split[0];
+            finalArgs.AddRange(split.Skip(1));
         }
         else
-            finalCommand = finalJavaPath + " "  + args;
+            finalCommand = finalJavaPath;
+        if (OsHelper.GetOperatingSystem() == EOperatingSystem.WINDOWS)
+            args = args.Replace(@"\", @"\\");
+        finalArgs.AddRange(ProcessHelper.SplitArguments(args));
 
         // Handle existing logs file
         var shouldHandleLogs = !string.IsNullOrEmpty(customLogPath);
@@ -224,6 +227,8 @@ public class InstanceLaunchService : IInstanceLaunchService
         bool useWrapper,
         CancellationToken cts = default)
     {
+        _logger.LogDebug($"Command: {command}");
+        _logger.LogDebug($"JVM Args: {string.Join(" ", args)}");
         var psi = new ProcessStartInfo
         {
             FileName = command,
@@ -254,6 +259,21 @@ public class InstanceLaunchService : IInstanceLaunchService
 
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
+
+        #if DEBUG
+        process.OutputDataReceived += (_, e) =>
+        {
+            if (string.IsNullOrEmpty(e.Data))
+                return;
+            _logger.LogInformation(e.Data);
+        };
+        process.ErrorDataReceived += (_, e) =>
+        {
+            if (string.IsNullOrEmpty(e.Data))
+                return;
+            _logger.LogError(e.Data);
+        };
+        #endif
 
         if (!string.IsNullOrEmpty(customLogPath))
         {
@@ -311,6 +331,7 @@ public class InstanceLaunchService : IInstanceLaunchService
         try
         {
             var finalCommand = command + " " + string.Join(" ", args);
+            _logger.LogDebug($"Command: {finalCommand}");
             var request = new ContainerRequest(finalCommand)
             {
                 Environment = GetEnvironment(instance.Config.Game.EnvironmentVariables),
@@ -356,6 +377,18 @@ public class InstanceLaunchService : IInstanceLaunchService
                 await writer.FlushAsync(cts);
                 writer.Close();
             }
+
+#if DEBUG
+            var stdout = PumpAsync(new StreamReader(process.StandardOutput!), x =>
+            {
+                _logger.LogDebug(x);
+            });
+            var stderr = PumpAsync(new StreamReader(process.StandardError!), x =>
+            {
+                _logger.LogError(x);
+            });
+            await Task.WhenAll(stdout, stderr);
+#endif
 
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
             Task.Run(async () =>

@@ -55,7 +55,7 @@ public class ForgeLibrary
         var rawUrl = Name.Split(':');
 
         return Path.Combine(Url, rawUrl[0].Replace('.', '/'), rawUrl[1], rawUrl[2], $"{rawUrl[1]}-{rawUrl[2]}.jar")
-            .Replace("\\", "/");
+            .Replace(@"\\", "/");
     }
 
     /// <summary>
@@ -67,6 +67,6 @@ public class ForgeLibrary
         var rawUrl = Name.Split(':');
 
         return Path.Combine(rawUrl[0].Replace('.', '/'), rawUrl[1], rawUrl[2], $"{rawUrl[1]}-{rawUrl[2]}.jar")
-            .Replace("\\", "/");
+            .Replace(@"\\", "/");
     }
 }
