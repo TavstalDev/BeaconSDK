@@ -151,7 +151,16 @@ public class InstanceLaunchService : IInstanceLaunchService
             }
         }
 
-        var useSandbox = instance.Config.Game.EnableSandbox && MxcPlatform.GetPlatformSupport().IsSupported;
+        var useSandbox = false;
+        if (instance.Config.Game.EnableSandbox)
+        {
+            useSandbox = MxcPlatform.GetPlatformSupport().IsSupported;
+            if (!useSandbox)
+            {
+                _logger.LogWarning($"SANDBOX is not supported: {MxcPlatform.GetPlatformSupport().Reason}");
+            }
+        }
+
         return useSandbox ?
             await RunSandboxAsync(instance, finalCommand, finalArgs, gameArguments, customLogPath, sensitiveDataToReplace,
                 useWrapper, cancellationToken)
