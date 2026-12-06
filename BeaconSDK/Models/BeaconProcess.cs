@@ -49,12 +49,6 @@ public class BeaconProcess
         _exited = () => process.TryGetExitCode(out _);
         _exitCode = () => process.TryGetExitCode(out var code) ? code : null;
         _close = process.Kill;
-        Task.Run(async () =>
-        {
-            await Task.Yield();
-            await process.WaitAsync();
-            OnExited?.Invoke(process.TryGetExitCode(out var exitCode) ? exitCode : 0);
-        });
     }
 
     /// <summary>
@@ -72,6 +66,11 @@ public class BeaconProcess
     ///     Occurs when the underlying process exits.
     /// </summary>
     public event ExitedHandler? OnExited;
+
+    internal void RaiseOnExited(int code)
+    {
+        OnExited?.Invoke(code);
+    }
 
     /// <summary>
     ///     Closes or terminates the underlying process.
