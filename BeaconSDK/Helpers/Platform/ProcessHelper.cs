@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 
 namespace Tavstal.BeaconSDK.Helpers.Platform;
 
@@ -45,5 +46,61 @@ public static class ProcessHelper
 
         process.Start();
         return process;
+    }
+
+    /// <summary>
+    ///     Splits a command-line argument string into individual arguments while respecting quoted strings and escape
+    ///     sequences.
+    /// </summary>
+    /// ///
+    /// <param name="args">
+    ///     The raw argument string to split, typically containing space-separated values with optional quotes
+    ///     and escapes.
+    /// </param>
+    /// <returns>An enumerable collection of parsed argument strings, with quotes removed and escape sequences resolved.</returns>
+    public static List<string> SplitArguments(string args)
+    {
+        var arguments = new List<string>();
+        var currentArg = new StringBuilder();
+        var inQuotes = false;
+        var escapeNext = false;
+
+        foreach (var c in args)
+        {
+            if (escapeNext)
+            {
+                currentArg.Append(c);
+                escapeNext = false;
+                continue;
+            }
+
+            switch (c)
+            {
+                case '\\':
+                    escapeNext = true;
+                    continue;
+                case '"':
+                    inQuotes = !inQuotes;
+                    continue;
+                case ' ' when !inQuotes:
+                {
+                    if (currentArg.Length > 0)
+                    {
+                        arguments.Add(currentArg.ToString());
+                        currentArg.Clear();
+                    }
+
+                    continue;
+                }
+                default:
+                    currentArg.Append(c);
+                    break;
+            }
+        }
+
+        if (currentArg.Length > 0)
+            arguments.Add(currentArg.ToString());
+
+        return arguments;
     }
 }
