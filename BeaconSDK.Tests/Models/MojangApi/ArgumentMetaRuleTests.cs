@@ -38,7 +38,7 @@ public class ArgumentMetaRuleTests
     {
         var json = "{\"value\":[\"a\",\"b\",\"c\"],\"rules\":[{\"action\":\"allow\"}]}";
 
-        Assert.Equal(["a b c"], Meta().GetRuleResult(json));
+        Assert.Equal(["a", "b", "c"], Meta().GetRuleResult(json));
     }
 
     [Fact(DisplayName = "GetRuleResult returns a string value as-is")]

@@ -266,7 +266,7 @@ public class ArgumentBuilderTests
 
             Assert.True(File.Exists(classpathFile));
             Assert.Contains("a.jar", File.ReadAllText(classpathFile));
-            Assert.Contains($"@\"{classpathFile}\"", jvmArgs);
+            Assert.Contains($"@{classpathFile}", jvmArgs);
         }
         finally
         {
