@@ -11,6 +11,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 </details>
 
+## [0.1.5] - 2026-12-06
+<details>
+<summary>Changes since 0.1.4</summary>
+
+- **Sandboxed launching (experimental)** - `GameDetails.EnableSandbox` launches the
+  game inside a sandbox through the `Microsoft.Mxc.Sdk` package: a process container on
+  Windows, Bubblewrap on Linux and Seatbelt on macOS. The sandbox receives access to the
+  game, assets, libraries, cache, Java and temporary directories plus the installed JVMs,
+  inherits the relevant environment variables (including `JAVA_HOME`) and applies a
+  network policy. Sandbox support is detected at runtime; when it is unavailable the game
+  is launched normally and a warning is logged. Known issue: on older mc versions
+  that do not support raw mouse input, the mouse does not work correctly inside the
+  sandbox on Windows.
+- **Process results** - `IInstanceLaunchService.LaunchAsync` now returns a
+  `BeaconProcess` instead of a `Process`. `BeaconProcess` wraps either a regular
+  `Process` or an MXC `MxcProcess` and exposes `HasExited`, `Close()` and an `OnExited`
+  event, so sandboxed and normal launches are handled the same way.
+- **Argument handling** - command-line parsing moved to
+  `ProcessHelper.SplitArguments`, which respects quotes and escape sequences and is now
+  used for wrapper commands and generated arguments. Argument rules produce lists and
+  handle non-string entries, Forge arguments are nullable, and values containing spaces
+  are quoted consistently. The classpath now uses the correct platform separator and the
+  redundant classpath quoting was removed.
+- **Java directory** - `PathDetails` accepts a `javaDir` constructor argument and exposes
+  `PathDetails.JavaDir`, letting the sandbox grant access to the configured Java
+  directory. `OsHelper.OnPath` checks whether an executable is available on `PATH`.
+- **Bug fixes** - corrected path separator handling and nullable native classifiers.
+- **Breaking changes** - `OSHelper` was renamed to `OsHelper`; `ClientDetails.UUID` is
+  now `Uuid`; `GameHelper.isNewer` and `GameHelper.GetOfflinePlayerUUID` are now
+  `IsNewer` and `GetOfflinePlayerUuid`; `FileSystemHelper.CheckSHA1` and
+  `CheckSHA256` are now `CheckSha1` and `CheckSha256`; and `PackageName.GetURL` is now
+  `GetUrl`.
+- **Dependencies** - added `Microsoft.Mxc.Sdk` for sandboxing.
+- **Documentation** - the installing and launching guide and the API reference describe
+  sandboxing, mark it as experimental and document the known raw mouse input issue.
+
+</details>
+
 ## [0.1.4] - 2026-12-01
 <details>
 <summary>Changes since 0.1.3</summary>
@@ -135,7 +173,8 @@ superseded along the way are omitted.
 </details>
 
 
-[unreleased]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.4...HEAD
+[unreleased]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.1...v0.1.2
