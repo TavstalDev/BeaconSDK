@@ -80,6 +80,7 @@ public static class ProcessHelper
                     escapeNext = true;
                     continue;
                 case '"':
+                    currentArg.Append(c);
                     inQuotes = !inQuotes;
                     continue;
                 case ' ' when !inQuotes:
@@ -89,7 +90,6 @@ public static class ProcessHelper
                         arguments.Add(currentArg.ToString());
                         currentArg.Clear();
                     }
-
                     continue;
                 }
                 default:

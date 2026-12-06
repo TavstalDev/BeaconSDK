@@ -49,10 +49,10 @@ public class ArgumentBuilder
             { "${version_name}", versionName },
             { "${version_type}", "release" },
             { "${arch}", Environment.Is64BitOperatingSystem ? "64" : "32" },
-            { "${natives_directory}", QuoteIfNeeded(nativesDir) },
-            { "${game_directory}", QuoteIfNeeded(gameDir) },
-            { "${game_assets}", QuoteIfNeeded(gameAssetsDir) },
-            { "${assets_root}", QuoteIfNeeded(pathDetails.AssetsDir) },
+            { "${natives_directory}", nativesDir },
+            { "${game_directory}", gameDir },
+            { "${game_assets}", gameAssetsDir },
+            { "${assets_root}", pathDetails.AssetsDir },
             { "${library_directory}", pathDetails.LibrariesDir },
             { "${assets_index_name}", assetIndexId },
             { "${auth_uuid}", clientDetails.Uuid },
@@ -78,7 +78,7 @@ public class ArgumentBuilder
 
         _jvmArgumentsBeforeClassPath.Add(new LaunchArg($"-Xms{minMemory}M", 100));
         _jvmArgumentsBeforeClassPath.Add(new LaunchArg($"-Xmx{maxMemory}M", 100));
-        _jvmArgumentsBeforeClassPath.Add(new LaunchArg($"-Dminecraft.applet.TargetDirectory=\"{gameDir}\"", 99));
+        _jvmArgumentsBeforeClassPath.Add(new LaunchArg($"-Dminecraft.applet.TargetDirectory={QuoteIfNeeded(gameDir)}", 99));
 
         if (version.StartsWith("1.16") && clientDetails.IsOffline)
         {
@@ -189,30 +189,57 @@ public class ArgumentBuilder
     /// </returns>
     public (string jvmArgs, string gameArgs) Build()
     {
-        var classpath = string.Join(_classPathSeparator, _classPath);
+        string classpath = string.Join(_classPathSeparator, _classPath);
         if (OsHelper.GetOperatingSystem() == EOperatingSystem.WINDOWS)
-            classpath = classpath.Replace(@"\", @"\\").Replace("/", @"\\");
+            classpath = classpath.Replace("/", @"\");
 
         if (UseClasspathFile)
         {
             if (string.IsNullOrEmpty(ClasspathFilePath))
                 ClasspathFilePath = Path.Combine(Path.GetTempPath(), "classpath.txt");
             File.WriteAllText(ClasspathFilePath, classpath);
-            _placeholders.Add("${classpath}", $"@\"{ClasspathFilePath}\"");
+            _placeholders.Add("${classpath}", $"@{ClasspathFilePath}");
         }
         else
-        {
             _placeholders.Add("${classpath}", QuoteIfNeeded(classpath));
+
+        var localArgs = BuildJvmArguments();
+        for (int i = 0; i < localArgs.Count; i++)
+        {
+            var arg = localArgs[i];
+            foreach (var placeholder in _placeholders)
+                arg = arg.Replace(placeholder.Key, placeholder.Value);
+
+            if (arg.Contains("=") && arg.Contains(" "))
+            {
+                string[] split = arg.Split("=", 2);
+                string key = split[0];
+                string value = split[1];
+                arg = $"{key}={QuoteIfNeeded(value)}";
+            }
+            localArgs[i] = arg;
         }
 
-        var jvmArgString = string.Join(' ', BuildJvmArguments());
-        foreach (var placeholder in _placeholders)
-            jvmArgString = jvmArgString.Replace(placeholder.Key, placeholder.Value);
 
-        var gameArgString = string.Join(' ', BuildGameArguments());
-        foreach (var placeholder in _placeholders)
-            gameArgString = gameArgString.Replace(placeholder.Key, placeholder.Value);
+        var jvmArgString = string.Join(' ', localArgs);
 
+        localArgs = BuildGameArguments();
+        for (int i = 0; i < localArgs.Count; i++)
+        {
+            var arg = localArgs[i];
+            foreach (var placeholder in _placeholders)
+                arg = arg.Replace(placeholder.Key, placeholder.Value);
+
+            if (arg.Contains("=") && arg.Contains(" "))
+            {
+                string[] split = arg.Split("=", 2);
+                string key = split[0];
+                string value = split[1];
+                arg = $"{key}={QuoteIfNeeded(value)}";
+            }
+            localArgs[i] = arg;
+        }
+        var gameArgString = string.Join(' ', localArgs);
         return (jvmArgString, gameArgString);
     }
 
@@ -270,7 +297,7 @@ public class ArgumentBuilder
     private static string QuoteIfNeeded(string path)
     {
         if (string.IsNullOrEmpty(path))
-            return "\"\"";
+            return string.Empty;
         return path.StartsWith('"') && path.EndsWith('"') ? path : $"\"{path}\"";
     }
 }

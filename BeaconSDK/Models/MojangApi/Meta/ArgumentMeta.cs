@@ -56,6 +56,8 @@ public class ArgumentMeta
         {
             if (item is string s)
                 local.Add(s);
+            else if (item is List<string> sl)
+                local.AddRange(sl);
             else
             {
                 var raw = item.ToString();
@@ -120,6 +122,8 @@ public class ArgumentMeta
             {
                 local.Add(s);
             }
+            else if (item is List<string> sl)
+                local.AddRange(sl);
             else
             {
                 var raw = item.ToString();
@@ -127,10 +131,10 @@ public class ArgumentMeta
                     continue;
 
                 var ruleResult = GetRuleResult(raw);
-                if (string.IsNullOrEmpty(ruleResult))
+                if (ruleResult == null)
                     continue;
 
-                local.Add(ruleResult);
+                local.AddRange(ruleResult);
             }
 
         return local;
@@ -159,10 +163,10 @@ public class ArgumentMeta
                     continue;
 
                 var ruleResult = GetRuleResult(raw);
-                if (string.IsNullOrEmpty(ruleResult))
+                if (ruleResult == null)
                     continue;
 
-                local += $"{ruleResult} ";
+                local += string.Join(" ", ruleResult);
             }
 
         return local;
@@ -175,13 +179,13 @@ public class ArgumentMeta
     /// <returns>
     ///     The value from the JSON if the rules allow access; otherwise, <c>null</c>.
     /// </returns>
-    public string? GetRuleResult(string json)
+    public List<string>? GetRuleResult(string json)
     {
         if (string.IsNullOrEmpty(json))
             return null;
 
         if (!((json.StartsWith('{') && json.EndsWith('}')) || (json.StartsWith('[') && json.EndsWith(']'))))
-            return json;
+            return [json];
 
         try
         {
@@ -193,21 +197,31 @@ public class ArgumentMeta
             if (!jobj.TryGetPropertyValue("value", out var valueResult))
                 return null;
 
-            string? value = null;
+            List<string>? value = null;
             if (valueResult is JsonArray valueArray)
             {
                 var parts = valueArray
                     .Select(v => v?.GetValue<string>())
                     .Where(v => v != null)
                     .ToList();
-                value = string.Join(" ", parts);
+
+                if (parts.Count > 0)
+                {
+                    value = [];
+                    foreach (var part in parts)
+                    {
+                        if (part == null)
+                            continue;
+                        value.Add(part);
+                    }
+                }
             }
             else if (valueResult is not null)
             {
-                value = valueResult.GetValue<string>();
+                value = [ valueResult.GetValue<string>() ];
             }
 
-            if (string.IsNullOrEmpty(value))
+            if (value == null || value.Count == 0)
                 return null;
 
             if (!jobj.TryGetPropertyValue("rules", out var rulesResult) || rulesResult == null)

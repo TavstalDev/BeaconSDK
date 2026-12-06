@@ -16,7 +16,7 @@ public class ArgumentMetaRuleTests
     [Fact(DisplayName = "GetRuleResult returns non-JSON input verbatim")]
     public void GetRuleResult_NonJsonInput_ReturnsInputVerbatim()
     {
-        Assert.Equal("plain-value", Meta().GetRuleResult("plain-value"));
+        Assert.Equal(["plain-value"], Meta().GetRuleResult("plain-value"));
     }
 
     [Fact(DisplayName = "GetRuleResult returns null for invalid JSON")]
@@ -30,7 +30,7 @@ public class ArgumentMetaRuleTests
     {
         var json = "{\"value\":\"the-value\",\"rules\":[{\"action\":\"allow\",\"os\":{\"name\":\"\"}}]}";
 
-        Assert.Equal("the-value", Meta().GetRuleResult(json));
+        Assert.Equal(["the-value"], Meta().GetRuleResult(json));
     }
 
     [Fact(DisplayName = "GetRuleResult joins array values with spaces")]
@@ -38,7 +38,7 @@ public class ArgumentMetaRuleTests
     {
         var json = "{\"value\":[\"a\",\"b\",\"c\"],\"rules\":[{\"action\":\"allow\"}]}";
 
-        Assert.Equal("a b c", Meta().GetRuleResult(json));
+        Assert.Equal(["a b c"], Meta().GetRuleResult(json));
     }
 
     [Fact(DisplayName = "GetRuleResult returns a string value as-is")]
@@ -46,7 +46,7 @@ public class ArgumentMetaRuleTests
     {
         var json = "{\"value\":\"-Dfoo=bar\",\"rules\":[{\"action\":\"allow\"}]}";
 
-        Assert.Equal("-Dfoo=bar", Meta().GetRuleResult(json));
+        Assert.Equal(["-Dfoo=bar"], Meta().GetRuleResult(json));
     }
 
     [Fact(DisplayName = "GetRuleResult returns null for a disallow rule")]
@@ -65,7 +65,7 @@ public class ArgumentMetaRuleTests
 
         var json = "{\"value\":\"-Dfoo=bar\",\"rules\":[{\"action\":\"allow\",\"os\":{\"name\":\"linux\"}}]}";
 
-        Assert.Equal("-Dfoo=bar", Meta().GetRuleResult(json));
+        Assert.Equal(["-Dfoo=bar"], Meta().GetRuleResult(json));
 
         var listRuleJson = "[{\"action\":\"allow\",\"os\":{\"name\":\"linux\"}}]";
         var rules = JsonSerializer.Deserialize(listRuleJson, CoreJsonContext.Default.ListRule);
