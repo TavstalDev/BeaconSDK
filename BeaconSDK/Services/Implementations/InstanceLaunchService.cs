@@ -358,6 +358,10 @@ public class InstanceLaunchService : IInstanceLaunchService
                         instance.Config.Path.CacheDir,
                         instance.Config.Path.LibrariesDir,
                         instance.Config.Path.VersionsDir,
+                        Path.GetDirectoryName(instance.Config.Path.AssetsDir)
+                        // TODO: Pass the actual javaDir.
+                        // If you are reading this then it is 4:10 AM at the time I wrote this.
+                        // I don't want to start refactoring this at the moment because I blink once and it is 5:00 AM already.
                     ],
                 },
                 InheritDefaultEnvironment = true,
@@ -558,7 +562,7 @@ public class InstanceLaunchService : IInstanceLaunchService
                 foreach (var name in new[]
                          {
                              "SystemRoot", "windir", "PATH", "PATHEXT", "ProgramData", "ProgramFiles",
-                             "ProgramFiles(x86)", "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS", "OS"
+                             "ProgramFiles(x86)", "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS", "OS", "JAVA_HOME"
                          })
                     if (Environment.GetEnvironmentVariable(name) is { } v)
                         result[name] = v;
