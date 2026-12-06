@@ -53,13 +53,22 @@ public class ArgumentMeta
 
         List<string> local = [];
         foreach (var item in Game)
+        {
             if (item is string s)
                 local.Add(s);
+            else
+            {
+                var raw = item.ToString();
+                if (raw == null)
+                    continue;
+                local.Add(raw);
+            }
+        }
 
         List<string> result = [];
 
-        for (var i = 0; i < local.Count; i += 2) result.Add(local[i] + " " + local[i + 1]);
-
+        for (var i = 0; i < local.Count; i += 2)
+            result.Add(local[i] + " " + local[i + 1]);
         return result;
     }
 

@@ -12,7 +12,7 @@ public class ForgeVersionMeta
     ///     Gets or sets the arguments metadata for the Forge version.
     /// </summary>
     [JsonPropertyName("arguments")]
-    public ArgumentMeta Arguments { get; set; } = new();
+    public ArgumentMeta? Arguments { get; set; }
 
     /// <summary>
     ///     Gets or sets the Minecraft arguments for the Forge version.
