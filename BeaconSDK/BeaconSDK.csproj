@@ -46,7 +46,7 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="10.0.14" />
-        <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.14" />
+        <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
         <PackageReference Include="Microsoft.Mxc.Sdk" Version="1.2.0" />
         <PackageReference Include="NbtLib" Version="1.0.1"/>
         <PackageReference Include="SharpZipLib" Version="1.4.2"/>
