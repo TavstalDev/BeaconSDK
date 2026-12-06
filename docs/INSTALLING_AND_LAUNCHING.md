@@ -35,13 +35,14 @@ Four model classes hold the configuration:
 
 | Type | Contains |
 | --- | --- |
-| `GameDetails` | Java path, min/max memory (MB), JVM args, version, `EMinecraftKind`, custom version, game directory, pre/post launch commands, wrappers, environment variables, server to join |
-| `PathDetails` | Assets, cache, libraries and versions directories, and optional custom native files |
+| `GameDetails` | Java path, min/max memory (MB), JVM args, version, `EMinecraftKind`, custom version, game directory, pre/post launch commands, wrappers, environment variables, server to join, and whether to use the experimental sandbox |
+| `PathDetails` | Assets, cache, libraries, Java and versions directories, and optional custom native files |
 | `LauncherDetails` | Launcher name and version (used in launch arguments) |
-| `ClientDetails` | Access token, display name, UUID, offline flag, client ID, XUID |
+| `ClientDetails` | Access token, display name, UUID (`Uuid`), offline flag, client ID, XUID |
 
 ```csharp
 var game = new GameDetails(
+    enableSandbox: false,          // experimental; see "Sandboxing" below
     javaPath: "",                  // if it was not provided by the user then it should be set after Java is resolved
     minMemory: 2048,
     maxMemory: 8192,
@@ -60,11 +61,12 @@ var paths = new PathDetails(
     assetsDir: "game/assets",
     cacheDir: "game/cache",
     librariesDir: "game/libs",
+    javaDir: "game/java",
     versionsDir: "game/versions",
     customNativeFiles: []);
 
 var launcher = new LauncherDetails("myLauncher", "1.0.0");
-var client = new ClientDetails(null, "Player", GameHelper.GetOfflinePlayerUUID("Player"), true);
+var client = new ClientDetails(null, "Player", GameHelper.GetOfflinePlayerUuid("Player"), true);
 ```
 
 Then construct the instance using `InstanceConfiguration`:
@@ -174,7 +176,7 @@ instance.Config.Game.JavaPath = javaPath;
 var process = await launcher.LaunchAsync(instance, progress, ct);
 if (process is null) return;
 
-process.Exited += (_, _) => Console.WriteLine("Game exited");
+process.OnExited += code => Console.WriteLine($"Game exited with code {code}");
 ```
 
 The launcher builds JVM and game arguments from the version metadata, applies the
@@ -207,6 +209,27 @@ await launcher.StopAsync(instance.Id, ct);  // stop it
 `StopAsync` asks the game window to close first and only kills the process tree when
 that fails. If the instance is not running it just logs a warning. Running instances
 are tracked in a thread-safe collection keyed by instance id.
+
+### Sandboxing (experimental)
+
+Set `GameDetails.EnableSandbox` to launch the game inside a sandbox. The SDK uses the
+process sandbox from the `Microsoft.Mxc.Sdk` package: a process container on Windows,
+Bubblewrap on Linux and Seatbelt on macOS. Support is detected at runtime; when the
+current platform is not supported the game is launched normally and a warning is
+logged instead.
+
+The sandbox is given read/write access to the instance game directory, assets, cache,
+libraries, Java and temporary directories, and read-only access to the system paths the
+game needs. The configured `GameDetails.EnvironmentVariables` and relevant host
+variables (including `JAVA_HOME`) are passed through, and a network policy is applied.
+
+> **Sandboxing is experimental.** Known issues:
+>
+> Windows
+> - On older mc versions that do not support raw mouse input, the mouse does not
+>   work correctly inside the sandbox.
+
+The example project toggles it through `Program.UseSandbox`.
 
 ---
 
