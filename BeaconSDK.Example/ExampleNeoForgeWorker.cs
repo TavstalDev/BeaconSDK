@@ -124,7 +124,7 @@ public class ExampleNeoForgeWorker : IHostedService, IProgressReporter
         Directory.CreateDirectory(javaDir);
         var instancesDir = Path.Combine(gameDir, "instances");
         Directory.CreateDirectory(instancesDir);
-        var gameInstanceDir = Path.Combine(instancesDir, minecraftVersion + "-fabric");
+        var gameInstanceDir = Path.Combine(instancesDir, minecraftVersion + "-neoforge");
         Directory.CreateDirectory(gameInstanceDir);
 
         var nepForgeVersion = neoForgeManifest.FirstOrDefault(x => x.GameVersion == minecraftVersion);
@@ -135,6 +135,7 @@ public class ExampleNeoForgeWorker : IHostedService, IProgressReporter
         }
 
         var gameDetails = new GameDetails(
+            true,
             string.Empty,
             1024,
             4096,
@@ -225,7 +226,7 @@ public class ExampleNeoForgeWorker : IHostedService, IProgressReporter
             return;
         }
 
-        process.Exited += (_, _) =>
+        process.OnExited += (_) =>
         {
             _logger.LogInformation("The process has exited.");
         };

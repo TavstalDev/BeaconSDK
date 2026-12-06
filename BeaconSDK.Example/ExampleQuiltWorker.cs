@@ -129,6 +129,7 @@ public class ExampleQuiltWorker : IHostedService, IProgressReporter
 
         var quiltVersion = quiltManifest.First();
         var gameDetails = new GameDetails(
+            true,
             string.Empty,
             1024,
             4096,
@@ -219,7 +220,7 @@ public class ExampleQuiltWorker : IHostedService, IProgressReporter
             return;
         }
 
-        process.Exited += (_, _) =>
+        process.OnExited += (_) =>
         {
             _logger.LogInformation("The process has exited.");
         };

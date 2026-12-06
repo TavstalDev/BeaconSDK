@@ -250,9 +250,16 @@ public abstract class ForgeInstanceBase(
         await process.WaitForExitAsync();
 
 #if DEBUG
-        var o = await process.StandardError.ReadToEndAsync();
-        if (!string.IsNullOrEmpty(o))
-            Logger.LogError("Forge processor error: " + o);
+        try
+        {
+            var o = await process.StandardError.ReadToEndAsync();
+            if (!string.IsNullOrEmpty(o))
+                Logger.LogError("Forge processor error: " + o);
+        }
+        catch (Exception)
+        {
+            // ignored
+        }
 #endif
     }
 }

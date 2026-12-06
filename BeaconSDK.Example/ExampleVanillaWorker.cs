@@ -107,6 +107,7 @@ public class ExampleVanillaWorker : IHostedService, IProgressReporter
         Directory.CreateDirectory(gameInstanceDir);
 
         var gameDetails = new GameDetails(
+            true,
             string.Empty,
             1024,
             4096,
@@ -197,7 +198,7 @@ public class ExampleVanillaWorker : IHostedService, IProgressReporter
             return;
         }
 
-        process.Exited += (_, _) =>
+        process.OnExited += (_) =>
         {
             _logger.LogInformation("The process has exited.");
         };

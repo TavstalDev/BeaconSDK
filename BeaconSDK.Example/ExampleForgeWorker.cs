@@ -124,7 +124,7 @@ public class ExampleForgeWorker : IHostedService, IProgressReporter
         Directory.CreateDirectory(javaDir);
         var instancesDir = Path.Combine(gameDir, "instances");
         Directory.CreateDirectory(instancesDir);
-        var gameInstanceDir = Path.Combine(instancesDir, minecraftVersion + "-fabric");
+        var gameInstanceDir = Path.Combine(instancesDir, minecraftVersion + "-forge");
         Directory.CreateDirectory(gameInstanceDir);
 
         var forgeVersion = forgeManifest.FirstOrDefault(x => x.GameVersion == minecraftVersion);
@@ -135,6 +135,7 @@ public class ExampleForgeWorker : IHostedService, IProgressReporter
         }
 
         var gameDetails = new GameDetails(
+            true,
             string.Empty,
             1024,
             4096,
@@ -225,7 +226,7 @@ public class ExampleForgeWorker : IHostedService, IProgressReporter
             return;
         }
 
-        process.Exited += (_, _) =>
+        process.OnExited += (_) =>
         {
             _logger.LogInformation("The process has exited.");
         };

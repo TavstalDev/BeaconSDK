@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Tavstal.BeaconSDK.Helpers.IO;
 using Tavstal.BeaconSDK.Models.Config;
 
@@ -56,7 +57,8 @@ public static class Program
             },
             Logging = new LoggingConfig
             {
-                DefaultLogFilePath = latestLog
+                DefaultLogFilePath = latestLog,
+                LogLevel = LogLevel.Debug
             }
         };
         hostBuilder = hostBuilder.ConfigureServices(services =>

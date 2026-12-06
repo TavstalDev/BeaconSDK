@@ -23,6 +23,7 @@ namespace Tavstal.BeaconSDK.Models.Json;
 [JsonSerializable(typeof(ForgeProfile))]
 [JsonSerializable(typeof(ForgeVersionMetaLegacy), TypeInfoPropertyName = "ForgeVersionMetaLegacy")]
 [JsonSerializable(typeof(ForgeVersionMetaModern), TypeInfoPropertyName = "ForgeVersionMetaModern")]
+[JsonSerializable(typeof(ArgumentMeta))]
 [JsonSerializable(typeof(ForgeVersionProfile))]
 [JsonSerializable(typeof(List<ForgeManifest>))]
 [JsonSerializable(typeof(List<NeoForgeManifest>))]

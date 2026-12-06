@@ -11,6 +11,7 @@ public class GameDetails
     /// <summary>
     ///     Initializes a new instance of the <see cref="GameDetails" /> class with specified values.
     /// </summary>
+    /// <param name="enableSandbox">Whether to run the game in a sandbox when the platform supports it.</param>
     /// <param name="javaPath">The path to the Java executable.</param>
     /// <param name="minMemory">The minimum memory allocation for the game in megabytes.</param>
     /// <param name="maxMemory">The maximum memory allocation for the game in megabytes.</param>
@@ -24,11 +25,12 @@ public class GameDetails
     /// <param name="postExitCommand">The command to execute after the game exits.</param>
     /// <param name="environmentVariables">The environment variables to be used when launching the game.</param>
     /// <param name="serverAddressToJoin">The server address to join automatically when launching the game, if specified.</param>
-    public GameDetails(string javaPath, uint minMemory, uint maxMemory, string jvmArgs, string minecraftVersion,
+    public GameDetails(bool enableSandbox, string javaPath, uint minMemory, uint maxMemory, string jvmArgs, string minecraftVersion,
         EMinecraftKind kind, string? customVersion, string? customGameDirectory, string preLaunchCommand,
         List<string> wrapperCommands, string postExitCommand, Dictionary<string, string> environmentVariables,
         string? serverAddressToJoin)
     {
+        EnableSandbox = enableSandbox;
         JavaPath = javaPath;
         MinMemory = minMemory;
         MaxMemory = maxMemory;
@@ -43,6 +45,12 @@ public class GameDetails
         EnvironmentVariables = environmentVariables;
         ServerAddressToJoin = serverAddressToJoin;
     }
+
+
+    /// <summary>
+    ///     Gets or sets a value indicating whether the game should be launched in a sandbox when supported.
+    /// </summary>
+    public bool EnableSandbox { get; set; }
 
     /// <summary>
     ///     Gets or sets the path to the Java executable.

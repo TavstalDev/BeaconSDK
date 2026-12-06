@@ -33,6 +33,7 @@ public static class ModelFactory
     }
 
     public static GameDetails CreateGameDetails(
+        bool enableSandbox = true,
         string javaPath = "/usr/bin/java",
         uint minMemory = 512,
         uint maxMemory = 2048,
@@ -47,7 +48,7 @@ public static class ModelFactory
         Dictionary<string, string>? environmentVariables = null,
         string? serverAddressToJoin = null)
     {
-        return new GameDetails(javaPath, minMemory, maxMemory, jvmArgs, minecraftVersion, kind, customVersion,
+        return new GameDetails(enableSandbox, javaPath, minMemory, maxMemory, jvmArgs, minecraftVersion, kind, customVersion,
             customGameDirectory, preLaunchCommand, wrapperCommands ?? [], postExitCommand,
             environmentVariables ?? new Dictionary<string, string>(), serverAddressToJoin);
     }
