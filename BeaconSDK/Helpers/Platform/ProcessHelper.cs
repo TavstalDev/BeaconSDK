@@ -52,7 +52,6 @@ public static class ProcessHelper
     ///     Splits a command-line argument string into individual arguments while respecting quoted strings and escape
     ///     sequences.
     /// </summary>
-    /// ///
     /// <param name="args">
     ///     The raw argument string to split, typically containing space-separated values with optional quotes
     ///     and escapes.

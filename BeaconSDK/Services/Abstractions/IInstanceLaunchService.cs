@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Tavstal.BeaconSDK.Instances;
 using Tavstal.BeaconSDK.Models;
 
@@ -16,8 +15,8 @@ public interface IInstanceLaunchService
     /// <param name="progress">Optional progress reporter for launch-stage updates.</param>
     /// <param name="cancellationToken">Cancellation token observed during launch preparation and startup.</param>
     /// <returns>
-    ///     A task that resolves to the created <see cref="Process" /> when launch succeeds; otherwise, <see langword="null" />
-    ///     .
+    ///     A task that resolves to the created <see cref="BeaconProcess" /> when launch succeeds; otherwise,
+    ///     <see langword="null" />.
     /// </returns>
     Task<BeaconProcess?> LaunchAsync(
         MinecraftInstance instance,

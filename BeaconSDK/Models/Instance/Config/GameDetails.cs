@@ -11,7 +11,10 @@ public class GameDetails
     /// <summary>
     ///     Initializes a new instance of the <see cref="GameDetails" /> class with specified values.
     /// </summary>
-    /// <param name="enableSandbox">Whether to run the game in a sandbox when the platform supports it.</param>
+    /// <param name="enableSandbox">
+    ///     Whether to run the game in a sandbox when the platform supports it. Sandboxing is experimental; see
+    ///     <see cref="EnableSandbox" /> for known limitations.
+    /// </param>
     /// <param name="javaPath">The path to the Java executable.</param>
     /// <param name="minMemory">The minimum memory allocation for the game in megabytes.</param>
     /// <param name="maxMemory">The maximum memory allocation for the game in megabytes.</param>
@@ -50,6 +53,14 @@ public class GameDetails
     /// <summary>
     ///     Gets or sets a value indicating whether the game should be launched in a sandbox when supported.
     /// </summary>
+    /// <remarks>
+    ///     Sandboxing is experimental and falls back to a normal launch with a warning when the current platform is
+    ///     not supported.
+    ///     <br/>Known issues:
+    ///     <br/># Windows
+    ///     <br/>- on older mc versions without raw mouse input support, the mouse does not
+    ///     work correctly inside the sandbox.
+    /// </remarks>
     public bool EnableSandbox { get; set; }
 
     /// <summary>

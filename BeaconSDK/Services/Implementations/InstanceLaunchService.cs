@@ -29,7 +29,7 @@ public class InstanceLaunchService : IInstanceLaunchService
     /// </summary>
     /// <param name="logger">The logger used to record launch lifecycle events, process output, and error diagnostics.</param>
     /// <param name="serviceProvider">The service provider used to resolve dependencies for process management and logging.</param>
-    /// <param name="javaService"></param>
+    /// <param name="javaService">The Java service used to locate installed JVMs so the sandbox can grant access to them.</param>
     public InstanceLaunchService(IBeaconLogger<InstanceLaunchService> logger, IServiceProvider serviceProvider,
         IJavaService javaService)
     {

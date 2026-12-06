@@ -11,6 +11,7 @@ public class PathDetails
     /// <param name="assetsDir">The directory path for assets.</param>
     /// <param name="cacheDir">The directory path for cached files.</param>
     /// <param name="librariesDir">The directory path for libraries.</param>
+    /// <param name="javaDir">The directory path for Java runtimes.</param>
     /// <param name="versionsDir">The directory path for versions.</param>
     /// <param name="customNativeFiles">The list of custom native files.</param>
     public PathDetails(string assetsDir, string cacheDir, string librariesDir, string javaDir, string versionsDir, List<string> customNativeFiles)
@@ -38,6 +39,9 @@ public class PathDetails
     /// </summary>
     public string LibrariesDir { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the directory path for Java runtimes.
+    /// </summary>
     public string JavaDir { get; set; }
 
     /// <summary>
