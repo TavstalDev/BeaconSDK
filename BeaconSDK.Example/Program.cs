@@ -8,6 +8,8 @@ namespace Tavstal.BeaconSDK.Example;
 
 public static class Program
 {
+    public const bool UseSandbox = false;
+
     public static async Task Main(string[] args)
     {
         var hostBuilder = Host.CreateDefaultBuilder(args);

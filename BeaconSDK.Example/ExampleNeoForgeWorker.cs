@@ -135,7 +135,7 @@ public class ExampleNeoForgeWorker : IHostedService, IProgressReporter
         }
 
         var gameDetails = new GameDetails(
-            false,
+            Program.UseSandbox,
             string.Empty,
             1024,
             4096,

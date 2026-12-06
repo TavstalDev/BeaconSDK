@@ -129,7 +129,7 @@ public class ExampleQuiltWorker : IHostedService, IProgressReporter
 
         var quiltVersion = quiltManifest.First();
         var gameDetails = new GameDetails(
-            false,
+            Program.UseSandbox,
             string.Empty,
             1024,
             4096,

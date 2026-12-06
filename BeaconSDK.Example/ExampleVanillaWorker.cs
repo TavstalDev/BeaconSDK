@@ -107,7 +107,7 @@ public class ExampleVanillaWorker : IHostedService, IProgressReporter
         Directory.CreateDirectory(gameInstanceDir);
 
         var gameDetails = new GameDetails(
-            false,
+            Program.UseSandbox,
             string.Empty,
             1024,
             4096,
