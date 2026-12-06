@@ -356,7 +356,8 @@ public class InstanceLaunchService : IInstanceLaunchService
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            Containment containment = OsHelper.GetOperatingSystem() switch
+            var os = OsHelper.GetOperatingSystem();
+            Containment containment = os switch
             {
                 EOperatingSystem.WINDOWS => new Containment.ProcessContainer
                 {
@@ -365,6 +366,20 @@ public class InstanceLaunchService : IInstanceLaunchService
                 EOperatingSystem.LINUX => new Containment.Bubblewrap(),
                 EOperatingSystem.MACOS => new Containment.Seatbelt(),
                 _ => throw new IndexOutOfRangeException()
+            };
+
+            NetworkPolicy? networkPolicy = os switch
+            {
+                EOperatingSystem.WINDOWS => new NetworkPolicy
+                {
+                    Egress = new NetworkEgressPolicy { Default = NetworkAction.Allow },
+                    Ingress = new NetworkIngressPolicy { Default = NetworkAction.Allow, HostLoopback = NetworkAction.Allow}
+                },
+                EOperatingSystem.LINUX when OsHelper.OnPath("slirp4netns") => new NetworkPolicy
+                {
+                    Egress = new NetworkEgressPolicy { Default = NetworkAction.Allow }
+                },
+                _ => null
             };
 
 
@@ -378,11 +393,7 @@ public class InstanceLaunchService : IInstanceLaunchService
                     AllowInputInjection = true,
                     Clipboard = ClipboardPolicy.All
                 },
-                Network = new NetworkPolicy
-                {
-                    Egress = new NetworkEgressPolicy { Default = NetworkAction.Allow },
-                    Ingress = new NetworkIngressPolicy { Default = NetworkAction.Allow, HostLoopback = NetworkAction.Allow}
-                },
+                Network = networkPolicy,
                 Filesystem = new FilesystemPolicy
                 {
                     ReadonlyPaths = GetReadonlyPaths(),
