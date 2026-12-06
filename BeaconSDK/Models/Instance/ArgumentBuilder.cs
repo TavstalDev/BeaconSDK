@@ -89,7 +89,16 @@ public class ArgumentBuilder
         }
 
         if (!string.IsNullOrEmpty(gameDetails.JvmArgs))
-            _jvmArgumentsBeforeClassPath.Add(new LaunchArg(gameDetails.JvmArgs, 98));
+        {
+            if (gameDetails.JvmArgs.Contains(" "))
+            {
+                string[] customArgs = gameDetails.JvmArgs.Split(" ");
+                foreach (var arg in customArgs)
+                    _jvmArgumentsBeforeClassPath.Add(new LaunchArg(arg, 98));
+            }
+            else
+                _jvmArgumentsBeforeClassPath.Add(new LaunchArg(gameDetails.JvmArgs, 98));
+        }
 
         var metaArgs = versionMeta.GetJvmArguments();
         foreach (var arg in metaArgs)
