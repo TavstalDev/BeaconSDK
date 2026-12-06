@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Mxc.Sdk.V1;
 using Tavstal.BeaconSDK.Enums;
 using Tavstal.BeaconSDK.Helpers.Domain;
 using Tavstal.BeaconSDK.Helpers.IO;
@@ -18,7 +19,7 @@ namespace Tavstal.BeaconSDK.Services.Implementations;
 public class InstanceLaunchService : IInstanceLaunchService
 {
     private readonly IBeaconLogger _logger;
-    private readonly ConcurrentDictionary<string, Process> _runningProcesses = [];
+    private readonly ConcurrentDictionary<string, object> _runningProcesses = [];
     private readonly IServiceProvider _serviceProvider;
 
     /// <summary>
@@ -33,7 +34,7 @@ public class InstanceLaunchService : IInstanceLaunchService
     }
 
     /// <inheritdoc />
-    public async Task<Process?> LaunchAsync(MinecraftInstance instance,
+    public async Task<BeaconProcess?> LaunchAsync(MinecraftInstance instance,
         IProgressReporter? progress = null,
         CancellationToken cancellationToken = default)
     {
@@ -45,12 +46,24 @@ public class InstanceLaunchService : IInstanceLaunchService
         // Execute pre-launch command if specified
         if (!string.IsNullOrEmpty(instance.Config.Game.PreLaunchCommand))
         {
-            var preLaunchProc = StartCommand(instance.Config.Game.PreLaunchCommand);
-            _logger.LogDebug("Executing pre-launch command...");
-            stopper.Start();
-            await preLaunchProc.WaitForExitAsync(cancellationToken);
-            stopper.Stop();
-            _logger.LogInformation($"Pre-launch command executed in {stopper.ElapsedMilliseconds}ms.");
+            try
+            {
+                var preLaunchProc = StartCommand(instance.Config.Game.PreLaunchCommand);
+                _logger.LogDebug("Executing pre-launch command...");
+                stopper.Start();
+                await preLaunchProc.WaitForExitAsync(cancellationToken);
+                stopper.Stop();
+                _logger.LogInformation($"Pre-launch command executed in {stopper.ElapsedMilliseconds}ms.");
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                stopper.Stop();
+                // ignored
+            }
         }
 
         // Below 1.7 there is no dedicated logs directory
@@ -91,66 +104,34 @@ public class InstanceLaunchService : IInstanceLaunchService
             }
         }
 
-        ProcessStartInfo psi;
+        string finalCommand;
+        List<string> finalArgs = [];
         if (instance.Config.Game.WrapperCommands is { Count: > 0 })
         {
-            var fileName = instance.Config.Game.WrapperCommands[0];
-            psi = new ProcessStartInfo
-            {
-                FileName = fileName,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false
-            };
+            finalCommand = instance.Config.Game.WrapperCommands[0];
             var commandInjected = false;
-            foreach (var command in instance.Config.Game.WrapperCommands.Skip(1))
+            foreach (var cmd in instance.Config.Game.WrapperCommands.Skip(1))
             {
-                if (command.Contains("%command%"))
+                if (cmd.Contains("%command%"))
                 {
-                    psi.ArgumentList.Add(command.Replace("%command%", finalJavaPath));
-                    foreach (var arg in SplitArguments(args))
-                        psi.ArgumentList.Add(arg);
+                    finalCommand += " " + cmd.Replace("%command%", finalJavaPath);
+                    foreach (var arg in ProcessHelper.SplitArguments(args))
+                        finalCommand += " " + arg;
                     commandInjected = true;
                     continue;
                 }
-
-                psi.ArgumentList.Add(command);
+                finalCommand += " " + cmd;
             }
 
             if (!commandInjected)
             {
-                psi.ArgumentList.Add(finalJavaPath);
-                foreach (var arg in SplitArguments(args))
-                    psi.ArgumentList.Add(arg);
+                finalCommand += " " + finalJavaPath;
+                foreach (var arg in ProcessHelper.SplitArguments(args))
+                    finalCommand += " " +arg;
             }
         }
         else
-        {
-            psi = new ProcessStartInfo
-            {
-                FileName = finalJavaPath,
-                Arguments = args,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false
-            };
-        }
-
-        // Add environment variables if provided
-        foreach (var kvp in instance.Config.Game.EnvironmentVariables)
-            psi.EnvironmentVariables[kvp.Key] = kvp.Value;
-
-        // Log the process start details
-        _logger.LogDebug("Starting Java process with arguments:");
-        _logger.LogDebug("Java: " + finalJavaPath);
-        _logger.LogDebug("FileName: " + psi.FileName);
-        var argumentsToPrint = string.Join(" ", psi.ArgumentList.Count == 0 ? psi.Arguments : psi.ArgumentList);
-        if (sensitiveDataToReplace != null)
-            foreach (var sen in sensitiveDataToReplace)
-                argumentsToPrint = argumentsToPrint.Replace(sen, "*****");
-        _logger.LogDebug("Arguments: " + argumentsToPrint);
+            finalCommand = finalJavaPath + " "  + args;
 
         // Handle existing logs file
         var shouldHandleLogs = !string.IsNullOrEmpty(customLogPath);
@@ -167,99 +148,13 @@ public class InstanceLaunchService : IInstanceLaunchService
             }
         }
 
-        var process = Process.Start(psi);
-        if (process != null)
-        {
-            process.EnableRaisingEvents = true;
-            process.Exited += (sender, e) =>
-            {
-                _runningProcesses.TryRemove(instance.Id, out _);
-                switch (process.ExitCode)
-                {
-                    case 0:
-                        _logger.LogInformation($"[JVM Process Exit] {process.ExitCode} - Clean exit");
-                        break;
-                    case 1:
-                        _logger.LogError(
-                            $"[JVM Process Exit] {process.ExitCode} - JVM error (bad arguments, missing class, crash)");
-                        break;
-                    case -1:
-                        _logger.LogWarning($"[JVM Process Exit] {process.ExitCode} - Forced exit / OutOfMemoryError");
-                        break;
-                    case 130:
-                        _logger.LogWarning(
-                            $"[JVM Process Exit] {process.ExitCode} - Terminated by user (SIGINT/Ctrl+C)");
-                        break;
-                    case 137:
-                        _logger.LogError(
-                            $"[JVM Process Exit] {process.ExitCode} - Killed by OS (OOM killer or SIGKILL)");
-                        break;
-                    case 139:
-                        _logger.LogError($"[JVM Process Exit] {process.ExitCode} - Segmentation fault (native crash)");
-                        break;
-                    default:
-                        if (process.ExitCode > 0)
-                            _logger.LogError($"[JVM Process Exit] {process.ExitCode} - Abnormal exit");
-                        else
-                            _logger.LogWarning($"[JVM Process Exit] {process.ExitCode} - Unknown exit");
-                        break;
-                }
-
-                if (!string.IsNullOrEmpty(instance.Config.Game.PostExitCommand))
-                    StartCommand(instance.Config.Game.PostExitCommand);
-
-                if (sender is Process p)
-                    p.Dispose();
-            };
-
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-
-            if (shouldHandleLogs)
-            {
-                var jvmLogger = _serviceProvider.GetRequiredService<IBeaconLogger<JavaVirtualMachine>>();
-                jvmLogger.CustomLogFilePath = customLogPath;
-                jvmLogger.LogLevel = _logger.LogLevel;
-                var replaceSd = sensitiveDataToReplace != null;
-                process.OutputDataReceived += (_, e) =>
-                {
-                    if (string.IsNullOrEmpty(e.Data))
-                        return;
-                    var line = e.Data;
-                    if (replaceSd)
-                        foreach (var s in sensitiveDataToReplace!)
-                            line = line.Replace(s, "*****");
-
-                    jvmLogger.LogInformation(line);
-                };
-                process.ErrorDataReceived += (_, e) =>
-                {
-                    if (string.IsNullOrEmpty(e.Data))
-                        return;
-                    var line = e.Data;
-                    if (replaceSd)
-                        foreach (var s in sensitiveDataToReplace!)
-                            line = line.Replace(s, "*****");
-                    jvmLogger.LogError(line);
-                };
-            }
-
-            if (useWrapper)
-            {
-                var writer = process.StandardInput;
-                var gameArgs = gameArguments.Split(' ');
-                await writer.WriteLineAsync(gameArgs[0]); // Write the main class
-                await writer.WriteLineAsync(
-                    Convert.ToBase64String(
-                        Encoding.UTF8.GetBytes(gameArgs.Skip(1)
-                            .Aggregate((a, b) => a + " " + b)))); // Write the rest of the arguments as a single line
-                await writer.FlushAsync(cancellationToken);
-                writer.Close();
-            }
-        }
-
-        _runningProcesses.TryAdd(instance.Id, process!);
-        return process;
+        var useSandbox = instance.Config.Game.EnableSandbox && MxcPlatform.GetPlatformSupport().IsSupported;
+        return useSandbox ?
+            await RunSandboxAsync(instance, finalCommand, finalArgs, gameArguments, customLogPath, sensitiveDataToReplace,
+                useWrapper, cancellationToken)
+            :
+            await RunProcessAsync(instance, finalCommand, finalArgs, gameArguments, customLogPath, sensitiveDataToReplace,
+                useWrapper, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -271,25 +166,384 @@ public class InstanceLaunchService : IInstanceLaunchService
             return;
         }
 
-        if (process.HasExited)
+        switch (process)
         {
-            _logger.LogInformation($"Instance {instanceId} process has already exited.");
-            _runningProcesses.TryRemove(instanceId, out _);
-            return;
+            // ReSharper disable once MergeIntoPattern
+            case Process p when p.HasExited:
+            {
+                _logger.LogInformation($"Instance {instanceId} process has already exited.");
+                _runningProcesses.TryRemove(instanceId, out _);
+                return;
+            }
+            case Process p:
+            {
+                if (!p.CloseMainWindow())
+                    p.Kill(true);
+                await p.WaitForExitAsync(cancellationToken);
+                _logger.LogDebug($"Instance {instanceId} stopped.");
+                _runningProcesses.TryRemove(instanceId, out _);
+                p.Close();
+                return;
+            }
+            case MxcProcess mp when mp.TryGetExitCode(out var exitCode):
+            {
+                _logger.LogInformation($"Instance {instanceId} process has already exited with {exitCode} code.");
+                _runningProcesses.TryRemove(instanceId, out _);
+                return;
+            }
+            case MxcProcess mp:
+            {
+                mp.Kill();
+                await mp.WaitForExitWithOutputAsync(cancellationToken);
+                _logger.LogDebug($"Instance {instanceId} stopped.");
+                _runningProcesses.TryRemove(instanceId, out _);
+                mp.Dispose();
+                break;
+            }
         }
-
-        if (!process.CloseMainWindow())
-            process.Kill(true);
-        await process.WaitForExitAsync(cancellationToken);
-        _logger.LogDebug($"Instance {instanceId} stopped.");
-        _runningProcesses.TryRemove(instanceId, out _);
-        process.Close();
     }
 
     /// <inheritdoc />
     public bool IsRunning(string instanceId)
     {
-        return _runningProcesses.TryGetValue(instanceId, out var process) && !process.HasExited;
+        if (!_runningProcesses.TryGetValue(instanceId, out var process))
+            return false;
+
+        return process switch
+        {
+            Process p => !p.HasExited,
+            MxcProcess mp => mp.TryGetExitCode(out _),
+            _ => false
+        };
+    }
+
+    private async Task<BeaconProcess?> RunProcessAsync(MinecraftInstance instance,
+        string command, List<string> args, string gameArguments,
+        string? customLogPath,
+        List<string>? sensitiveDataToReplace,
+        bool useWrapper,
+        CancellationToken cts = default)
+    {
+        var psi = new ProcessStartInfo
+        {
+            FileName = command,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false
+        };
+        foreach (var key in args)
+            psi.ArgumentList.Add(key);
+
+        // Add environment variables if provided
+        foreach (var kvp in instance.Config.Game.EnvironmentVariables)
+            psi.EnvironmentVariables[kvp.Key] = kvp.Value;
+
+        var process = Process.Start(psi);
+        if (process == null)
+            return null;
+
+        process.EnableRaisingEvents = true;
+        process.Exited += (sender, _) =>
+        {
+            HandleExit(instance, process.ExitCode);
+
+            if (sender is Process p)
+                p.Dispose();
+        };
+
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+
+        if (!string.IsNullOrEmpty(customLogPath))
+        {
+            var jvmLogger = _serviceProvider.GetRequiredService<IBeaconLogger<JavaVirtualMachine>>();
+            jvmLogger.CustomLogFilePath = customLogPath;
+            jvmLogger.LogLevel = _logger.LogLevel;
+            var replaceSd = sensitiveDataToReplace != null;
+            process.OutputDataReceived += (_, e) =>
+            {
+                if (string.IsNullOrEmpty(e.Data))
+                    return;
+                var line = e.Data;
+                if (replaceSd)
+                    foreach (var s in sensitiveDataToReplace!)
+                        line = line.Replace(s, "*****");
+
+                jvmLogger.LogInformation(line);
+            };
+            process.ErrorDataReceived += (_, e) =>
+            {
+                if (string.IsNullOrEmpty(e.Data))
+                    return;
+                var line = e.Data;
+                if (replaceSd)
+                    foreach (var s in sensitiveDataToReplace!)
+                        line = line.Replace(s, "*****");
+                jvmLogger.LogError(line);
+            };
+        }
+
+        if (useWrapper)
+        {
+            var writer = process.StandardInput;
+            var gameArgs = gameArguments.Split(' ');
+            await writer.WriteLineAsync(gameArgs[0]); // Write the main class
+            await writer.WriteLineAsync(
+                Convert.ToBase64String(
+                    Encoding.UTF8.GetBytes(gameArgs.Skip(1)
+                        .Aggregate((a, b) => a + " " + b)))); // Write the rest of the arguments as a single line
+            await writer.FlushAsync(cts);
+            writer.Close();
+        }
+
+        _runningProcesses.TryAdd(instance.Id, process);
+        return new BeaconProcess(process);
+    }
+
+    private async Task<BeaconProcess?> RunSandboxAsync(MinecraftInstance instance,
+        string command, List<string> args, string gameArguments,
+        string? customLogPath,
+        List<string>? sensitiveDataToReplace,
+        bool useWrapper,
+        CancellationToken cts = default)
+    {
+        try
+        {
+            var finalCommand = command + " " + string.Join(" ", args);
+            var request = new ContainerRequest(finalCommand)
+            {
+                Environment = GetEnvironment(instance.Config.Game.EnvironmentVariables),
+                Ui = new UiPolicy
+                {
+                    Disable = false
+                },
+                Filesystem = new FilesystemPolicy
+                {
+                    ReadonlyPaths = GetReadonlyPaths(),
+                    ReadwritePaths = [
+                        FileSystemHelper.TempDir,
+                        instance.VersionData.GameDir,
+                        instance.Config.Path.AssetsDir,
+                        instance.Config.Path.CacheDir,
+                        instance.Config.Path.LibrariesDir,
+                        instance.Config.Path.VersionsDir,
+                    ],
+                },
+                InheritDefaultEnvironment = true,
+            };
+
+            var process = await MxcContainer.SpawnAsync(request, new SpawnOptions
+            {
+                Telemetry = new TelemetryConfig { Enabled = false }
+            }, cancellationToken: cts);
+
+            if (process.TryGetExitCode(out _))
+            {
+                _logger.LogError("The sandbox failed to run.");
+                return null;
+            }
+
+            if (useWrapper && process.StandardInput != null)
+            {
+                var writer = process.StandardInput;
+                var gameArgs = gameArguments.Split(' ');
+                await writer.WriteAsync(Encoding.UTF8.GetBytes(gameArgs[0] + "\n"), cts); // Write the main class
+                await writer.WriteAsync(
+                    Encoding.UTF8.GetBytes(Convert.ToBase64String(
+                        Encoding.UTF8.GetBytes(gameArgs.Skip(1)
+                            .Aggregate((a, b) => a + " " + b) + "\n"))), cts); // Write the rest of the arguments as a single line
+                await writer.FlushAsync(cts);
+                writer.Close();
+            }
+
+#pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
+            Task.Run(async () =>
+#pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
+            {
+                try
+                {
+                    await Task.Yield();
+
+                    if (!string.IsNullOrEmpty(customLogPath))
+                    {
+                        var jvmLogger = _serviceProvider.GetRequiredService<IBeaconLogger<JavaVirtualMachine>>();
+                        jvmLogger.CustomLogFilePath = customLogPath;
+                        jvmLogger.LogLevel = _logger.LogLevel;
+                        var replaceSd = sensitiveDataToReplace != null;
+
+                        var stdout = PumpAsync(new StreamReader(process.StandardOutput!), x =>
+                        {
+                            if (replaceSd)
+                                foreach (var s in sensitiveDataToReplace!)
+                                    x = x.Replace(s, "*****");
+                            jvmLogger.LogInformation(x);
+                        });
+                        var stderr = PumpAsync(new StreamReader(process.StandardError!), x =>
+                        {
+                            if (replaceSd)
+                                foreach (var s in sensitiveDataToReplace!)
+                                    x = x.Replace(s, "*****");
+                            jvmLogger.LogError(x);
+                        });
+                        await Task.WhenAll(stdout, stderr);
+                    }
+
+                    await process.WaitAsync(cts);
+                    process.TryGetExitCode(out var code);
+                    HandleExit(instance, code);
+                    process.Dispose();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Background launch task failed.");
+                }
+            }, cts);
+
+            _runningProcesses.TryAdd(instance.Id, process);
+            return new BeaconProcess(process);
+        }
+        catch (MxcException ex)
+        {
+            _logger.LogError(ex, $"MXC error [{ex.Code}].");
+            return null;
+        }
+    }
+
+    private void HandleExit(MinecraftInstance instance, int exitCode)
+    {
+        _runningProcesses.TryRemove(instance.Id, out _);
+        switch (exitCode)
+        {
+            case 0:
+                _logger.LogInformation($"[JVM] {exitCode} - Clean exit");
+                break;
+            case 1:
+                _logger.LogError(
+                    $"[JVM] {exitCode} - JVM error (bad arguments, missing class, crash)");
+                break;
+            case -1:
+                _logger.LogWarning($"[JVM] {exitCode} - Forced exit / OutOfMemoryError");
+                break;
+            case 130:
+                _logger.LogWarning(
+                    $"[JVM] {exitCode} - Terminated by user (SIGINT/Ctrl+C)");
+                break;
+            case 137:
+                _logger.LogError(
+                    $"[JVM] {exitCode} - Killed by OS (OOM killer or SIGKILL)");
+                break;
+            case 139:
+                _logger.LogError($"[JVM] {exitCode} - Segmentation fault (native crash)");
+                break;
+            default:
+                if (exitCode > 0)
+                    _logger.LogError($"[JVM] {exitCode} - Abnormal exit");
+                else
+                    _logger.LogWarning($"[JVM] {exitCode} - Unknown exit");
+                break;
+        }
+
+        if (!string.IsNullOrEmpty(instance.Config.Game.PostExitCommand))
+            StartCommand(instance.Config.Game.PostExitCommand);
+    }
+
+    private async Task PumpAsync(TextReader reader, Action<string> log)
+    {
+        while (await reader.ReadLineAsync() is { } line)
+        {
+            log(line);
+        }
+    }
+
+    private static List<string> GetReadonlyPaths()
+    {
+        List<string> result = [];
+        switch (OsHelper.GetOperatingSystem())
+        {
+            case EOperatingSystem.WINDOWS:
+            {
+                // TODO
+                break;
+            }
+            case EOperatingSystem.LINUX:
+            {
+                var xauth = Environment.GetEnvironmentVariable("XAUTHORITY")
+                            ?? Path.Combine(OsHelper.GetHomeDirectory(), ".Xauthority");
+                var xdg = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR");
+
+                result.Add(Path.Combine(Path.GetTempPath(), ".X11-unix"));
+                result.Add(xauth);
+                result.Add("/usr/lib/");
+                result.Add("/usr/share/");
+                result.Add("/sys/dev/char");
+                result.Add("/sys/class/hwmon"); // MangoHUD
+                result.Add("/sys/devices/system/cpu"); // MangoHUD, and Java reads CPU info here
+
+                // Add GPU related paths
+                result.Add("/sys/class/drm");
+                result.Add("/sys/devices/pci0000:00");
+                if (Directory.Exists("/dev/dri"))
+                    result.AddRange(Directory.GetFileSystemEntries("/dev/dri"));
+                result.AddRange(Directory.GetFiles("/dev", "nvidia*"));
+
+                // Add audio related paths
+                foreach (var e in Directory.GetFileSystemEntries(xdg!))
+                {
+                    var n = Path.GetFileName(e);
+                    if (n == "pulse" || n.StartsWith("pipewire-"))
+                        result.Add(e);
+                }
+                break;
+            }
+            case EOperatingSystem.MACOS:
+            {
+                // TODO
+                break;
+            }
+
+        }
+        return result;
+    }
+
+    private static Dictionary<string, string> GetEnvironment(Dictionary<string, string> baseDic)
+    {
+        var result = new Dictionary<string, string>(baseDic);
+        switch (OsHelper.GetOperatingSystem())
+        {
+            case EOperatingSystem.WINDOWS:
+            {
+                foreach (var name in new[]
+                         {
+                             "SystemRoot", "windir", "PATH", "PATHEXT", "ProgramData", "ProgramFiles",
+                             "ProgramFiles(x86)", "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS", "OS"
+                         })
+                    if (Environment.GetEnvironmentVariable(name) is { } v)
+                        result[name] = v;
+
+                result["TEMP"] = result["TMP"] = FileSystemHelper.TempDir;
+                break;
+            }
+            case EOperatingSystem.LINUX:
+            {
+                foreach (var name in new[]
+                         {
+                             "DISPLAY", "XAUTHORITY", "HOME", "LANG", "PULSE_SERVER", "MANGOHUD",
+                             "LD_LIBRARY_PATH", "XDG_RUNTIME_DIR", "PATH"
+                         })
+                    if (Environment.GetEnvironmentVariable(name) is { } value)
+                        result[name] = value;
+                break;
+            }
+            case EOperatingSystem.MACOS:
+            {
+                if (Environment.GetEnvironmentVariable("LANG") is { } lang)
+                    result["LANG"] = lang;
+                result["TMPDIR"] = FileSystemHelper.TempDir;
+                break;
+            }
+        }
+        return result;
     }
 
     /// <summary>
@@ -357,63 +611,5 @@ public class InstanceLaunchService : IInstanceLaunchService
 #endif
         // Start the process and return the Process object
         return ProcessHelper.Start(psi, outputHandler, errorHandler);
-    }
-
-    /// <summary>
-    ///     Splits a command-line argument string into individual arguments while respecting quoted strings and escape
-    ///     sequences.
-    /// </summary>
-    /// ///
-    /// <param name="args">
-    ///     The raw argument string to split, typically containing space-separated values with optional quotes
-    ///     and escapes.
-    /// </param>
-    /// <returns>An enumerable collection of parsed argument strings, with quotes removed and escape sequences resolved.</returns>
-    private static IEnumerable<string> SplitArguments(string args)
-    {
-        var arguments = new List<string>();
-        var currentArg = new StringBuilder();
-        var inQuotes = false;
-        var escapeNext = false;
-
-        foreach (var c in args)
-        {
-            if (escapeNext)
-            {
-                currentArg.Append(c);
-                escapeNext = false;
-                continue;
-            }
-
-            if (c == '\\')
-            {
-                escapeNext = true;
-                continue;
-            }
-
-            if (c == '"')
-            {
-                inQuotes = !inQuotes;
-                continue;
-            }
-
-            if (c == ' ' && !inQuotes)
-            {
-                if (currentArg.Length > 0)
-                {
-                    arguments.Add(currentArg.ToString());
-                    currentArg.Clear();
-                }
-
-                continue;
-            }
-
-            currentArg.Append(c);
-        }
-
-        if (currentArg.Length > 0)
-            arguments.Add(currentArg.ToString());
-
-        return arguments;
     }
 }
