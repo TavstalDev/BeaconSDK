@@ -269,4 +269,17 @@ public static class OsHelper
             _ => throw new InvalidOperationException()
         };
     }
+
+    /// <summary>
+    ///     Determines whether an executable with the specified name can be found in one of the directories
+    ///     listed in the <c>PATH</c> environment variable.
+    /// </summary>
+    /// <param name="exe">The executable file name to look for, for example <c>slirp4netns</c>.</param>
+    /// <returns><see langword="true" /> if the executable exists in a <c>PATH</c> directory; otherwise, <see langword="false" />.</returns>
+    public static bool OnPath(string exe)
+    {
+        return (Environment.GetEnvironmentVariable("PATH") ?? "")
+            .Split(':', StringSplitOptions.RemoveEmptyEntries)
+            .Any(dir => File.Exists(Path.Combine(dir, exe)));
+    }
 }
