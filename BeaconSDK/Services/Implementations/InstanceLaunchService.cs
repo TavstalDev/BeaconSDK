@@ -12,6 +12,7 @@ using Tavstal.BeaconSDK.Models;
 using Tavstal.BeaconSDK.Models.Java;
 using Tavstal.BeaconSDK.Models.Logging;
 using Tavstal.BeaconSDK.Services.Abstractions;
+// ReSharper disable ClassNeverInstantiated.Global
 
 namespace Tavstal.BeaconSDK.Services.Implementations;
 
@@ -21,16 +22,20 @@ public class InstanceLaunchService : IInstanceLaunchService
     private readonly IBeaconLogger _logger;
     private readonly ConcurrentDictionary<string, object> _runningProcesses = [];
     private readonly IServiceProvider _serviceProvider;
+    private readonly IJavaService _javaService;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="InstanceLaunchService" /> class.
     /// </summary>
     /// <param name="logger">The logger used to record launch lifecycle events, process output, and error diagnostics.</param>
     /// <param name="serviceProvider">The service provider used to resolve dependencies for process management and logging.</param>
-    public InstanceLaunchService(IBeaconLogger<InstanceLaunchService> logger, IServiceProvider serviceProvider)
+    /// <param name="javaService"></param>
+    public InstanceLaunchService(IBeaconLogger<InstanceLaunchService> logger, IServiceProvider serviceProvider,
+        IJavaService javaService)
     {
         _logger = logger;
         _serviceProvider = serviceProvider;
+        _javaService = javaService;
     }
 
     /// <inheritdoc />
@@ -266,9 +271,6 @@ public class InstanceLaunchService : IInstanceLaunchService
                 p.Dispose();
         };
 
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
-
         #if DEBUG
         process.OutputDataReceived += (_, e) =>
         {
@@ -282,6 +284,8 @@ public class InstanceLaunchService : IInstanceLaunchService
                 return;
             _logger.LogError(e.Data);
         };
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
         #endif
 
         if (!string.IsNullOrEmpty(customLogPath))
@@ -311,6 +315,8 @@ public class InstanceLaunchService : IInstanceLaunchService
                         line = line.Replace(s, "*****");
                 jvmLogger.LogError(line);
             };
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
         }
 
         if (useWrapper)
@@ -341,12 +347,41 @@ public class InstanceLaunchService : IInstanceLaunchService
         {
             var finalCommand = command + " " + string.Join(" ", args);
             _logger.LogDebug($"Command: {finalCommand}");
+
+            // Make outside java installations readable
+            var javaVersions = await _javaService.LocateJavaInstallationsAsync(cancellationToken: cts);
+            List<string> javaDirs = javaVersions
+                .Select(x => Path.GetDirectoryName(x.Path) ?? x.Path)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            Containment containment = OsHelper.GetOperatingSystem() switch
+            {
+                EOperatingSystem.WINDOWS => new Containment.ProcessContainer
+                {
+                    CaptureDenials = new CaptureDenialsPolicy()
+                },
+                EOperatingSystem.LINUX => new Containment.Bubblewrap(),
+                EOperatingSystem.MACOS => new Containment.Seatbelt(),
+                _ => throw new IndexOutOfRangeException()
+            };
+
+
             var request = new ContainerRequest(finalCommand)
             {
+                Containment = containment,
                 Environment = GetEnvironment(instance.Config.Game.EnvironmentVariables),
                 Ui = new UiPolicy
                 {
-                    Disable = false
+                    Disable = false,
+                    AllowInputInjection = true,
+                    Clipboard = ClipboardPolicy.All
+                },
+                Network = new NetworkPolicy
+                {
+                    Egress = new NetworkEgressPolicy { Default = NetworkAction.Allow },
+                    Ingress = new NetworkIngressPolicy { Default = NetworkAction.Allow, HostLoopback = NetworkAction.Allow}
                 },
                 Filesystem = new FilesystemPolicy
                 {
@@ -357,15 +392,15 @@ public class InstanceLaunchService : IInstanceLaunchService
                         instance.Config.Path.AssetsDir,
                         instance.Config.Path.CacheDir,
                         instance.Config.Path.LibrariesDir,
-                        instance.Config.Path.VersionsDir,
-                        Path.GetDirectoryName(instance.Config.Path.AssetsDir)
-                        // TODO: Pass the actual javaDir.
-                        // If you are reading this then it is 4:10 AM at the time I wrote this.
-                        // I don't want to start refactoring this at the moment because I blink once and it is 5:00 AM already.
+                        instance.Config.Path.JavaDir,
+                        instance.Config.Path.VersionsDir
                     ],
                 },
                 InheritDefaultEnvironment = true,
             };
+            request.Filesystem.ReadonlyPaths.AddRange(javaDirs);
+            request.Filesystem.ReadwritePaths.AddRange(Directory.GetDirectories(instance.VersionData.GameDir, "*", SearchOption.AllDirectories));
+            request.Filesystem.ReadwritePaths.AddRange(Directory.GetDirectories(instance.Config.Path.JavaDir, "*", SearchOption.AllDirectories));
 
             var process = await MxcContainer.SpawnAsync(request, new SpawnOptions
             {
@@ -403,6 +438,9 @@ public class InstanceLaunchService : IInstanceLaunchService
             await Task.WhenAll(stdout, stderr);
 #endif
 
+
+            var beaconProc = new BeaconProcess(process);
+
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
             Task.Run(async () =>
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
@@ -438,6 +476,7 @@ public class InstanceLaunchService : IInstanceLaunchService
                     await process.WaitAsync(cts);
                     process.TryGetExitCode(out var code);
                     HandleExit(instance, code);
+                    beaconProc.RaiseOnExited(code);
                     process.Dispose();
                 }
                 catch (Exception ex)
@@ -447,7 +486,7 @@ public class InstanceLaunchService : IInstanceLaunchService
             }, cts);
 
             _runningProcesses.TryAdd(instance.Id, process);
-            return new BeaconProcess(process);
+            return beaconProc;
         }
         catch (MxcException ex)
         {
@@ -509,7 +548,20 @@ public class InstanceLaunchService : IInstanceLaunchService
         {
             case EOperatingSystem.WINDOWS:
             {
-                // TODO
+                var windowsDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+                if (!string.IsNullOrWhiteSpace(windowsDir))
+                    result.Add(windowsDir);
+
+                var programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+                if (!string.IsNullOrWhiteSpace(programData))
+                    result.Add(programData);
+
+                // Java/Minecraft may enumerate drive roots (e.g. File.listRoots()).
+                foreach (var drive in DriveInfo.GetDrives())
+                {
+                    if (drive.IsReady)
+                        result.Add(drive.RootDirectory.FullName);
+                }
                 break;
             }
             case EOperatingSystem.LINUX:
