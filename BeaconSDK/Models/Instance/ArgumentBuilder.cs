@@ -201,7 +201,7 @@ public class ArgumentBuilder
             _placeholders.Add("${classpath}", $"@{ClasspathFilePath}");
         }
         else
-            _placeholders.Add("${classpath}", QuoteIfNeeded(classpath));
+            _placeholders.Add("${classpath}", classpath);
 
         var localArgs = BuildJvmArguments();
         for (int i = 0; i < localArgs.Count; i++)
