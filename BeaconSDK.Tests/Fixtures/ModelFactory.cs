@@ -69,9 +69,10 @@ public static class ModelFactory
         string cacheDir = "/cache",
         string librariesDir = "/libraries",
         string versionsDir = "/versions",
+        string javaDir = "/java",
         List<string>? customNativeFiles = null)
     {
-        return new PathDetails(assetsDir, cacheDir, librariesDir, versionsDir, customNativeFiles ?? []);
+        return new PathDetails(assetsDir, cacheDir, librariesDir, javaDir, versionsDir,customNativeFiles ?? []);
     }
 
     public static Resolution CreateResolution(uint x = 854, uint y = 480)

@@ -13,11 +13,12 @@ public class PathDetails
     /// <param name="librariesDir">The directory path for libraries.</param>
     /// <param name="versionsDir">The directory path for versions.</param>
     /// <param name="customNativeFiles">The list of custom native files.</param>
-    public PathDetails(string assetsDir, string cacheDir, string librariesDir, string versionsDir, List<string> customNativeFiles)
+    public PathDetails(string assetsDir, string cacheDir, string librariesDir, string javaDir, string versionsDir, List<string> customNativeFiles)
     {
         AssetsDir = assetsDir;
         CacheDir = cacheDir;
         LibrariesDir = librariesDir;
+        JavaDir = javaDir;
         VersionsDir = versionsDir;
         CustomNativeFiles = customNativeFiles;
     }
@@ -36,6 +37,8 @@ public class PathDetails
     ///     Gets or sets the directory path for libraries.
     /// </summary>
     public string LibrariesDir { get; set; }
+
+    public string JavaDir { get; set; }
 
     /// <summary>
     ///     Gets or sets the directory path for versions.

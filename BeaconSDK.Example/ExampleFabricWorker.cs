@@ -129,7 +129,7 @@ public class ExampleFabricWorker : IHostedService, IProgressReporter
 
         var fabricVerion = fabricManifest.First();
         var gameDetails = new GameDetails(
-            true,
+            false,
             string.Empty,
             1024,
             4096,
@@ -144,7 +144,7 @@ public class ExampleFabricWorker : IHostedService, IProgressReporter
             [],
             null
         );
-        var pathDetails = new PathDetails(assetsDir, cacheDir, libsDir, versionsDir, []);
+        var pathDetails = new PathDetails(assetsDir, cacheDir, libsDir, javaDir, versionsDir, []);
         var launcherDetails = new LauncherDetails("exampleApp", "1.0.0");
         var clientDetails = new ClientDetails(_loginWorker.Token, _loginWorker.Username, _loginWorker.Uuid, string.IsNullOrEmpty(_loginWorker.Token));
 
@@ -223,6 +223,7 @@ public class ExampleFabricWorker : IHostedService, IProgressReporter
         process.OnExited += (_) =>
         {
             _logger.LogInformation("The process has exited.");
+            Environment.Exit(0);
         };
     }
 
