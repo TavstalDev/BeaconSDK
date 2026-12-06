@@ -19,7 +19,7 @@ public interface IInstanceLaunchService
     ///     A task that resolves to the created <see cref="Process" /> when launch succeeds; otherwise, <see langword="null" />
     ///     .
     /// </returns>
-    Task<Process?> LaunchAsync(
+    Task<BeaconProcess?> LaunchAsync(
         MinecraftInstance instance,
         IProgressReporter? progress = null,
         CancellationToken cancellationToken = default);
