@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 </details>
 
+## [0.1.6] - 2026-12-07
+<details>
+<summary>Changes since 0.1.5</summary>
+
+- **Custom JVM arguments** - `GameDetails.JvmArgs` values that contain multiple
+  space-separated arguments are now split into individual JVM arguments instead of
+  being passed as a single argument, so values such as `-Xmx2G -XX:+UseG1GC` work as
+  expected.
+- **Tests** - argument parsing tests were updated for unquoted classpath file entries
+  and multi-value metadata rules.
+
+</details>
+
 ## [0.1.5] - 2026-12-06
 <details>
 <summary>Changes since 0.1.4</summary>
@@ -173,7 +186,8 @@ superseded along the way are omitted.
 </details>
 
 
-[unreleased]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.5...HEAD
+[unreleased]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.2...v0.1.3
