@@ -179,7 +179,7 @@ For offline mode, build a `ClientDetails` with `isOffline: true` and derive a st
 UUID from the username:
 
 ```csharp
-var uuid = GameHelper.GetOfflinePlayerUUID(username);
+var uuid = GameHelper.GetOfflinePlayerUuid(username);
 var client = new ClientDetails(accessToken: null, username, uuid, isOffline: true);
 ```
 

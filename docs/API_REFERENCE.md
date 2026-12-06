@@ -72,8 +72,15 @@ endpoint and convert it into a local JSON manifest.
 
 ### `IInstanceLaunchService`
 
-`LaunchAsync(...) → Process?`, `StopAsync(string instanceId, ...)`,
+`LaunchAsync(...) → BeaconProcess?`, `StopAsync(string instanceId, ...)`,
 `IsRunning(string instanceId) → bool`.
+
+`LaunchAsync` returns a `BeaconProcess`, which wraps either a regular `Process` or an
+MXC sandboxed process and exposes `HasExited`, `Close()` and an `OnExited` event, so
+normal and sandboxed launches are handled the same way. Set
+`GameDetails.EnableSandbox` to launch inside the experimental sandbox; when the platform
+does not support it the game is launched normally and a warning is logged. See
+[Sandboxing](INSTALLING_AND_LAUNCHING.md#sandboxing-experimental) for the known issues.
 
 ### `IJavaService`
 
@@ -166,6 +173,7 @@ so all outbound HTTP requests share the configuration applied by `AddBeaconServi
 | Type | Notes |
 | --- | --- |
 | `IProgressReporter` | `Report(double)`, `Report(double, string, bool)`, `Report(EProgressKind, double)`, `ReportExpectedTask(int?)`, `ReportTaskCompleted()` |
+| `BeaconProcess` | Result of `IInstanceLaunchService.LaunchAsync`. Wraps a regular `Process` or an MXC `MxcProcess` and exposes `HasExited`, `Close()` and the `OnExited` event (`ExitedHandler(int code)`) |
 | `DownloadEntry` | `Url`, `Path`, `Sha1`, `Progress` (an `IProgress<double>` built from an optional `IProgressReporter`) |
 | `FileEntry` | A configured remote file: `Url` (download location; an empty value disables the download) and optional `Sha1` used to verify the download and to decide whether an already existing local copy can be reused |
 | `EProgressKind` | Progress-stage enum (see Enums) |
@@ -175,10 +183,10 @@ so all outbound HTTP requests share the configuration applied by `AddBeaconServi
 
 | Type | Notes |
 | --- | --- |
-| `GameDetails` | Java path, memory (MB), JVM args, version, kind, custom version/dir, pre/post commands, wrappers, env vars, server |
-| `PathDetails` | Assets/cache/libraries/versions dirs, custom natives |
+| `GameDetails` | Java path, memory (MB), JVM args, version, kind, custom version/dir, pre/post commands, wrappers, env vars, server, and `EnableSandbox` (experimental) |
+| `PathDetails` | Assets/cache/libraries/Java/versions dirs, custom natives |
 | `LauncherDetails` | `LauncherName`, `LauncherVersion` |
-| `ClientDetails` | `AccessToken`, `DisplayName`, `UUID`, `ClientId`, `Xuid`, `IsOffline` |
+| `ClientDetails` | `AccessToken`, `DisplayName`, `Uuid`, `ClientId`, `Xuid`, `IsOffline` |
 | `LaunchArg` | A launch argument: `Arg` (text) and `Priority` (ordering weight) |
 
 `Tavstal.BeaconSDK.Models.Instance`
@@ -265,11 +273,11 @@ user models under `.User` (`MojangProfile`, `Skin`, `Cape`, `OwnershipData`, …
 
 | Type | Notes |
 | --- | --- |
-| `GameHelper` (Domain) | `isNewer(versionA, versionB)`, `ParseVersionString`, `GetOfflinePlayerUUID` |
+| `GameHelper` (Domain) | `IsNewer(versionA, versionB)`, `ParseVersionString`, `GetOfflinePlayerUuid` |
 | `ForgeMapper` (Domain) | `Map`, `Interpolation`, `ToFullPath`, `HandleEmptyArg` for legacy Forge arguments |
-| `FileSystemHelper` (IO) | Delete/move/compress, permissions and free space, `MakeExecutable`/`MakeFileReadonly`/`MakeFileWritable`, `CheckSHA1`/`CheckSHA256`/`CheckByDigest`, `GetFileHashAsync`, `GetContentHash`, `GetFormattedSize`, `IsFileLocked`, `IsSafeToDelete`, `OpenFolderInFileExplorer`, `TempDir` |
-| `OSHelper` (Platform) | `GetOperatingSystem`, `IsWindows11`, `IsArmBased`, `Is64BitOperatingSystem`, `GetDedicatedGpuType`, `GetRamInBytes`, home/desktop/programs directories, `OpenUrl`, `GetPlatformLibraryExtension` |
-| `ProcessHelper` (Platform) | `Start(ProcessStartInfo, onDataReceived?, errorDataReceived?)` shared process start helper |
+| `FileSystemHelper` (IO) | Delete/move/compress, permissions and free space, `MakeExecutable`/`MakeFileReadonly`/`MakeFileWritable`, `CheckSha1`/`CheckSha256`/`CheckByDigest`, `GetFileHashAsync`, `GetContentHash`, `GetFormattedSize`, `IsFileLocked`, `IsSafeToDelete`, `OpenFolderInFileExplorer`, `TempDir` |
+| `OsHelper` (Platform) | `GetOperatingSystem`, `IsWindows11`, `IsArmBased`, `Is64BitOperatingSystem`, `GetDedicatedGpuType`, `GetRamInBytes`, home/desktop/programs directories, `OpenUrl`, `GetPlatformLibraryExtension`, `OnPath` |
+| `ProcessHelper` (Platform) | `Start(ProcessStartInfo, onDataReceived?, errorDataReceived?)` shared process start helper and `SplitArguments(string)` command-line parser that respects quotes and escapes |
 | `JsonHelper` (Serialization) | `ReadJsonFile`/`ReadJsonFileAsync`, `WriteJsonFile`/`WriteJsonFileAsync` (all take a `JsonTypeInfo<T>`) |
 
 ---

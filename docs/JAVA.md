@@ -71,7 +71,7 @@ Notes:
 - The built-in `JavaMirrorConfig` ships Azul Zulu for major version **7** and
   Temurin builds for major versions **8, 16, 17, 21 and 25**. Any other version
   returns `null` unless you add a mirror entry for it.
-- The mirror is picked by OS **and** by `OSHelper.IsArmBased()`, so a machine whose
+- The mirror is picked by OS **and** by `OsHelper.IsArmBased()`, so a machine whose
   architecture has no entry for that version returns `null`.
 - The archive is `.zip` (Windows) or `.tar.gz` (Linux/macOS). It is extracted into
   `targetDir/.{majorVersion}tmp`, and the single top-level folder it contains is
