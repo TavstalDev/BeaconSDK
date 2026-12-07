@@ -11,6 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 </details>
 
+## [0.1.7] - 2026-12-07
+<details>
+<summary>Changes since 0.1.6</summary>
+
+- **Wrapper launching** - the launch wrapper now splits game arguments without empty
+  entries, and the trailing newline is no longer part of the base64-encoded argument
+  payload, fixing wrapper launches when the generated arguments contain extra spaces.
+- **Instance output** - the process standard output and error streams are now pumped
+  and logged when no custom log path is configured, instead of only in debug builds.
+- **Logging** - log level names are formatted with the invariant culture
+  (`ToUpperInvariant`), avoiding locale-specific casing.
+
+</details>
+
 ## [0.1.6] - 2026-12-07
 <details>
 <summary>Changes since 0.1.5</summary>
@@ -186,7 +200,8 @@ superseded along the way are omitted.
 </details>
 
 
-[unreleased]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.6...HEAD
+[unreleased]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/TavstalDev/BeaconSDK/compare/v0.1.3...v0.1.4
