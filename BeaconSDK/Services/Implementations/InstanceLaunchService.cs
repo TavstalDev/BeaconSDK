@@ -427,28 +427,15 @@ public class InstanceLaunchService : IInstanceLaunchService
             if (useWrapper && process.StandardInput != null)
             {
                 var writer = process.StandardInput;
-                var gameArgs = gameArguments.Split(' ');
+                var gameArgs = gameArguments.Split(" ", StringSplitOptions.RemoveEmptyEntries);
                 await writer.WriteAsync(Encoding.UTF8.GetBytes(gameArgs[0] + "\n"), cts); // Write the main class
                 await writer.WriteAsync(
                     Encoding.UTF8.GetBytes(Convert.ToBase64String(
                         Encoding.UTF8.GetBytes(gameArgs.Skip(1)
-                            .Aggregate((a, b) => a + " " + b) + "\n"))), cts); // Write the rest of the arguments as a single line
+                            .Aggregate((a, b) => a + " " + b))) + "\n"), cts); // Write the rest of the arguments as a single line
                 await writer.FlushAsync(cts);
                 writer.Close();
             }
-
-#if DEBUG
-            var stdout = PumpAsync(new StreamReader(process.StandardOutput!), x =>
-            {
-                _logger.LogDebug(x);
-            });
-            var stderr = PumpAsync(new StreamReader(process.StandardError!), x =>
-            {
-                _logger.LogError(x);
-            });
-            await Task.WhenAll(stdout, stderr);
-#endif
-
 
             var beaconProc = new BeaconProcess(process);
 
@@ -480,6 +467,18 @@ public class InstanceLaunchService : IInstanceLaunchService
                                 foreach (var s in sensitiveDataToReplace!)
                                     x = x.Replace(s, "*****");
                             jvmLogger.LogError(x);
+                        });
+                        await Task.WhenAll(stdout, stderr);
+                    }
+                    else
+                    {
+                        var stdout = PumpAsync(new StreamReader(process.StandardOutput!), x =>
+                        {
+                            _logger.LogDebug(x);
+                        });
+                        var stderr = PumpAsync(new StreamReader(process.StandardError!), x =>
+                        {
+                            _logger.LogError(x);
                         });
                         await Task.WhenAll(stdout, stderr);
                     }
