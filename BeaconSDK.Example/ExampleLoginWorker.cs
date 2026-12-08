@@ -7,6 +7,7 @@ using Tavstal.BeaconSDK.Models.Config;
 using Tavstal.BeaconSDK.Models.Logging;
 using Tavstal.BeaconSDK.Services.Abstractions;
 using Tavstal.BeaconSDK.Services.Abstractions.Auth;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 using Tavstal.BeaconSDK.Services.Implementations.Auth;
 
 namespace Tavstal.BeaconSDK.Example;

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Tavstal.BeaconSDK.Models.Logging;
-using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 
 namespace Tavstal.BeaconSDK.Tests.Fakes;
 

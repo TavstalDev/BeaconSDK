@@ -10,8 +10,10 @@ using Tavstal.BeaconSDK.Models.Instance.Config;
 using Tavstal.BeaconSDK.Models.Logging;
 using Tavstal.BeaconSDK.Models.MojangApi.Meta;
 using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Instance;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 
-namespace Tavstal.BeaconSDK.Services.Implementations;
+namespace Tavstal.BeaconSDK.Services.Implementations.Instance;
 
 /// <inheritdoc />
 public class InstanceInstallService : IInstanceInstallService

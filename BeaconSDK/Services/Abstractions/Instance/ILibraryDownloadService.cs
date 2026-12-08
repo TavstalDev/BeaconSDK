@@ -5,7 +5,7 @@ using Tavstal.BeaconSDK.Models.Instance.Config;
 using Tavstal.BeaconSDK.Models.MojangApi;
 using Tavstal.BeaconSDK.Models.MojangApi.Meta;
 
-namespace Tavstal.BeaconSDK.Services.Abstractions;
+namespace Tavstal.BeaconSDK.Services.Abstractions.Instance;
 
 /// <summary>
 ///     Handles downloading, preparing, and resolving Minecraft runtime libraries and related assets.

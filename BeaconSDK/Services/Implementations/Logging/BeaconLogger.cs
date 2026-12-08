@@ -2,9 +2,9 @@ using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Tavstal.BeaconSDK.Models.Config;
 using Tavstal.BeaconSDK.Models.Logging;
-using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 
-namespace Tavstal.BeaconSDK.Services.Implementations;
+namespace Tavstal.BeaconSDK.Services.Implementations.Logging;
 
 /// <summary>
 ///     Default implementation of <see cref="IBeaconLogger" /> that discards entries below a minimum level and writes the

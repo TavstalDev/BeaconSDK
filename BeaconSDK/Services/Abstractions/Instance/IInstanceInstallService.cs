@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Tavstal.BeaconSDK.Instances;
 using Tavstal.BeaconSDK.Models;
 
-namespace Tavstal.BeaconSDK.Services.Abstractions;
+namespace Tavstal.BeaconSDK.Services.Abstractions.Instance;
 
 /// <summary>
 ///     Provides installation lifecycle operations for Minecraft instances.

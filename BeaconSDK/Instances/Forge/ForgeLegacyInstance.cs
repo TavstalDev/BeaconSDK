@@ -9,6 +9,7 @@ using Tavstal.BeaconSDK.Models.ModLoaders.Forge.Legacy;
 using Tavstal.BeaconSDK.Models.MojangApi.Meta;
 using Tavstal.BeaconSDK.Models.MojangApi.Meta.Library;
 using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 using CoreJsonContext = Tavstal.BeaconSDK.Models.Json.CoreJsonContext;
 
 namespace Tavstal.BeaconSDK.Instances.Forge;

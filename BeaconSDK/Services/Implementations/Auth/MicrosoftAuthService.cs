@@ -12,6 +12,7 @@ using Tavstal.BeaconSDK.Models.Microsoft;
 using Tavstal.BeaconSDK.Models.MojangApi.User;
 using Tavstal.BeaconSDK.Services.Abstractions;
 using Tavstal.BeaconSDK.Services.Abstractions.Auth;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 using CoreJsonContext = Tavstal.BeaconSDK.Models.Json.CoreJsonContext;
 
 namespace Tavstal.BeaconSDK.Services.Implementations.Auth;

@@ -6,6 +6,7 @@ using Tavstal.BeaconSDK.Models.Logging;
 using Tavstal.BeaconSDK.Models.MojangApi.Requests;
 using Tavstal.BeaconSDK.Models.MojangApi.User;
 using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 using CoreJsonContext = Tavstal.BeaconSDK.Models.Json.CoreJsonContext;
 
 namespace Tavstal.BeaconSDK.Services.Implementations;

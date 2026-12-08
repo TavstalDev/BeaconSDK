@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using Tavstal.BeaconSDK.Enums;
 using Tavstal.BeaconSDK.Models.Logging;
-using Tavstal.BeaconSDK.Services.Abstractions;
-using Tavstal.BeaconSDK.Services.Implementations;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
+using Tavstal.BeaconSDK.Services.Implementations.Logging;
 
 // ReSharper disable UnusedMember.Global
 

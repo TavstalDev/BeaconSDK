@@ -1,4 +1,4 @@
-namespace Tavstal.BeaconSDK.Services.Abstractions;
+namespace Tavstal.BeaconSDK.Services.Abstractions.Logging;
 
 /// <summary>
 ///     Persists log entries to disk without blocking the caller that produced them.

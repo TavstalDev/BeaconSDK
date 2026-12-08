@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 
 namespace Tavstal.BeaconSDK.Tests.Fakes;
 

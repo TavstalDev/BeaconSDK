@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Tavstal.BeaconSDK.Models.Logging;
 
-namespace Tavstal.BeaconSDK.Services.Abstractions;
+namespace Tavstal.BeaconSDK.Services.Abstractions.Logging;
 
 /// <summary>
 ///     Provides a custom logging abstraction for modules that emit structured log entries.

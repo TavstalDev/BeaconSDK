@@ -10,6 +10,7 @@ using Tavstal.BeaconSDK.Models.ModLoaders.Fabric;
 using Tavstal.BeaconSDK.Models.MojangApi.Meta;
 using Tavstal.BeaconSDK.Models.MojangApi.Meta.Library;
 using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 using CoreJsonContext = Tavstal.BeaconSDK.Models.Json.CoreJsonContext;
 // ReSharper disable UnusedType.Global
 

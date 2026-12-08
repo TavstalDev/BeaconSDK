@@ -2,9 +2,9 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Hosting;
 using Tavstal.BeaconSDK.Models;
 using Tavstal.BeaconSDK.Models.Config;
-using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 
-namespace Tavstal.BeaconSDK.Services.Implementations;
+namespace Tavstal.BeaconSDK.Services.Implementations.Logging;
 
 /// <inheritdoc cref="ILogWriter" />
 public class LogWriter : IHostedService, ILogWriter

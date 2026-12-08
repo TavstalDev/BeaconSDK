@@ -15,9 +15,11 @@ using Tavstal.BeaconSDK.Models.Logging;
 using Tavstal.BeaconSDK.Models.MojangApi;
 using Tavstal.BeaconSDK.Models.MojangApi.Meta;
 using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Instance;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 using CoreJsonContext = Tavstal.BeaconSDK.Models.Json.CoreJsonContext;
 
-namespace Tavstal.BeaconSDK.Services.Implementations;
+namespace Tavstal.BeaconSDK.Services.Implementations.Instance;
 
 /// <inheritdoc />
 public class LibraryDownloadService : ILibraryDownloadService

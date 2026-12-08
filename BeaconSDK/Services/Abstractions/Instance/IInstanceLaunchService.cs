@@ -1,7 +1,7 @@
 using Tavstal.BeaconSDK.Instances;
 using Tavstal.BeaconSDK.Models;
 
-namespace Tavstal.BeaconSDK.Services.Abstractions;
+namespace Tavstal.BeaconSDK.Services.Abstractions.Instance;
 
 /// <summary>
 ///     Provides process lifecycle operations for launching and managing Minecraft instances.

@@ -1,4 +1,5 @@
 using Tavstal.BeaconSDK.Enums;
+using Tavstal.BeaconSDK.Helpers.IO;
 using Tavstal.BeaconSDK.Helpers.Platform;
 using Tavstal.BeaconSDK.Models.Instance.Config;
 using Tavstal.BeaconSDK.Models.MojangApi.Meta;
@@ -78,7 +79,7 @@ public class ArgumentBuilder
 
         _jvmArgumentsBeforeClassPath.Add(new LaunchArg($"-Xms{minMemory}M", 100));
         _jvmArgumentsBeforeClassPath.Add(new LaunchArg($"-Xmx{maxMemory}M", 100));
-        _jvmArgumentsBeforeClassPath.Add(new LaunchArg($"-Dminecraft.applet.TargetDirectory={QuoteIfNeeded(gameDir)}", 99));
+        _jvmArgumentsBeforeClassPath.Add(new LaunchArg($"-Dminecraft.applet.TargetDirectory={gameDir}", 99));
 
         if (version.StartsWith("1.16") && clientDetails.IsOffline)
         {
@@ -104,8 +105,8 @@ public class ArgumentBuilder
         foreach (var arg in metaArgs)
             _jvmArgumentsBeforeClassPath.Add(new LaunchArg(arg, 97));
 
-        var gameArg = versionMeta.GetGameArgumentString();
-        _gameArguments.Add(new LaunchArg(gameArg, 100));
+        foreach (var arg in versionMeta.GetGameArguments())
+            _gameArguments.Add(new LaunchArg(arg, 100));
 
         if (resolution is { X: > 0 })
             _gameArguments.Add(new LaunchArg($"--width {resolution.X}", 99));
@@ -205,51 +206,70 @@ public class ArgumentBuilder
         if (UseClasspathFile)
         {
             if (string.IsNullOrEmpty(ClasspathFilePath))
-                ClasspathFilePath = Path.Combine(Path.GetTempPath(), "classpath.txt");
+                ClasspathFilePath = Path.Combine(FileSystemHelper.TempDir,  "cp_" + Guid.NewGuid());
             File.WriteAllText(ClasspathFilePath, classpath);
             _placeholders.Add("${classpath}", $"@{ClasspathFilePath}");
         }
         else
             _placeholders.Add("${classpath}", classpath);
 
-        var localArgs = BuildJvmArguments();
-        for (int i = 0; i < localArgs.Count; i++)
+        var jvmArgs = BuildJvmArguments();
+        for (int i = 0; i < jvmArgs.Count; i++)
         {
-            var arg = localArgs[i];
+            var arg = jvmArgs[i];
             foreach (var placeholder in _placeholders)
                 arg = arg.Replace(placeholder.Key, placeholder.Value);
 
-            if (arg.Contains("=") && arg.Contains(" "))
+            arg = arg.Trim();
+            if (arg.Contains(" "))
             {
-                string[] split = arg.Split("=", 2);
-                string key = split[0];
-                string value = split[1];
-                arg = $"{key}={QuoteIfNeeded(value)}";
+                if (arg.Contains("="))
+                {
+                    string[] split = arg.Split("=", 2);
+                    string key = split[0];
+                    string value = split[1];
+                    arg = $"{key}={QuoteArg(value)}";
+                }
+                else if (arg.StartsWith("--"))
+                {
+                    string[] split = arg.Split(" ", 2);
+                    string key = split[0];
+                    string value = split[1];
+                    arg = $"{key} {QuoteArg(value)}";
+                }
             }
-            localArgs[i] = arg;
+            jvmArgs[i] = arg;
         }
 
-
-        var jvmArgString = string.Join(' ', localArgs);
-
-        localArgs = BuildGameArguments();
-        for (int i = 0; i < localArgs.Count; i++)
+        var gameArgs = BuildGameArguments();
+        for (int i = 0; i < gameArgs.Count; i++)
         {
-            var arg = localArgs[i];
+            var arg = gameArgs[i];
             foreach (var placeholder in _placeholders)
                 arg = arg.Replace(placeholder.Key, placeholder.Value);
 
-            if (arg.Contains("=") && arg.Contains(" "))
+            arg = arg.Trim();
+            if (arg.Contains(" "))
             {
-                string[] split = arg.Split("=", 2);
-                string key = split[0];
-                string value = split[1];
-                arg = $"{key}={QuoteIfNeeded(value)}";
+                if (arg.Contains("="))
+                {
+                    string[] split = arg.Split("=", 2);
+                    string key = split[0];
+                    string value = split[1];
+                    arg = $"{key}={QuoteArg(value)}";
+                }
+                else if (arg.StartsWith("--"))
+                {
+                    string[] split = arg.Split(" ", 2);
+                    string key = split[0];
+                    string value = split[1];
+                    if (Path.Exists(value))
+                        arg = $"{key} {QuoteArg(value)}";
+                }
             }
-            localArgs[i] = arg;
+            gameArgs[i] = arg;
         }
-        var gameArgString = string.Join(' ', localArgs);
-        return (jvmArgString, gameArgString);
+        return (string.Join(" ", jvmArgs), string.Join(" ", gameArgs));
     }
 
     /// <summary>
@@ -301,12 +321,16 @@ public class ArgumentBuilder
     ///     Ensures a path or value is wrapped in double quotes if necessary.
     ///     If the supplied string is null or empty the method returns an empty quoted string "\"\"".
     /// </summary>
-    /// <param name="path">The path or argument value to quote if needed.</param>
+    /// <param name="arg">The path or argument value to quote if needed.</param>
     /// <returns>A quoted string value safe for use in command-line arguments.</returns>
-    private static string QuoteIfNeeded(string path)
+    public static string QuoteArg(string arg)
     {
-        if (string.IsNullOrEmpty(path))
-            return string.Empty;
-        return path.StartsWith('"') && path.EndsWith('"') ? path : $"\"{path}\"";
+        if (string.IsNullOrEmpty(arg))
+            return "\"\"";
+
+        if (arg.IndexOfAny([' ', '\t', '"', '\\', '$', '`']) >= 0)
+            return "\"" + arg.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+
+        return arg.StartsWith('"') && arg.EndsWith('"') ? arg : $"\"{arg}\"";
     }
 }

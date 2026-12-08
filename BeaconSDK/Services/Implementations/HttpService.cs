@@ -5,6 +5,8 @@ using Tavstal.BeaconSDK.Models;
 using Tavstal.BeaconSDK.Models.Config;
 using Tavstal.BeaconSDK.Models.Logging;
 using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
+
 // ReSharper disable UnusedMethodReturnValue.Global
 
 namespace Tavstal.BeaconSDK.Services.Implementations;

@@ -11,6 +11,7 @@ using Tavstal.BeaconSDK.Models.ModLoaders.NeoForge;
 using Tavstal.BeaconSDK.Models.ModLoaders.Quilt;
 using Tavstal.BeaconSDK.Models.MojangApi;
 using Tavstal.BeaconSDK.Services.Abstractions;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
 using CoreJsonContext = Tavstal.BeaconSDK.Models.Json.CoreJsonContext;
 
 namespace Tavstal.BeaconSDK.Services.Implementations;
