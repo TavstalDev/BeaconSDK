@@ -1,4 +1,6 @@
+using Tavstal.BeaconSDK.Enums;
 using Tavstal.BeaconSDK.Helpers.Domain;
+using Tavstal.BeaconSDK.Helpers.Platform;
 
 namespace Tavstal.BeaconSDK.Tests.Helpers.Domain;
 
@@ -62,6 +64,8 @@ public class ForgeMapperTests
         var prePath = Path.Combine("root", "libraries");
 
         var result = ForgeMapper.ToFullPath("[net.minecraftforge:forge:1.0.0@jar]", prePath);
+        if (OsHelper.GetOperatingSystem() == EOperatingSystem.WINDOWS)
+            result = result.Replace("/", "\\");
 
         var expected = Path.Combine(prePath, "net", "minecraftforge", "forge", "1.0.0", "forge-1.0.0.jar");
 
