@@ -11,6 +11,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 </details>
 
+## [0.1.8] - 2026-12-08
+<details>
+<summary>Changes since 0.1.7</summary>
+
+- **Runtime services** - instance launching is now delegated to dedicated
+  `IProcessService` and `ISandboxService` implementations. `InstanceLaunchService`
+  selects the regular or sandboxed runtime based on configuration and platform
+  support, and relays `StopAsync`/`IsRunning` to both runtimes. A shared
+  `ProcessHelper.StartCommand` runs pre- and post-launch commands through the
+  platform shell (`cmd`, `zsh`, `sh`) with optional environment variables.
+- **Game arguments** - `VersionMeta.GetGameArguments` and `ArgumentMeta.GetGameArgs`
+  return the game arguments as a list of `--key value` entries instead of a single
+  concatenated string, including for legacy argument strings.
+  `ArgumentBuilder.QuoteArg` is now public and correctly escapes values containing
+  spaces, quotes, backslashes and shell metacharacters. Classpath files are written
+  to unique names in the SDK temporary directory.
+- **Newer Java versions** - installation enables a classpath file for Java 9 and
+  newer through the argument builder options instead of configuring it manually.
+- **Service namespaces** - services were organized into `Instance`, `Logging` and
+  `Runtime` namespaces under `Services.Abstractions` and `Services.Implementations`.
+- **Documentation** - added the missing XML documentation for the runtime services
+  and instance launch constructors.
+- **Breaking changes** - `VersionMeta.GetGameArgumentString` and
+  `ArgumentMeta.GetGameArgString` were replaced by `GetGameArguments`/`GetGameArgs`,
+  which return `List<string>`; service interface namespaces moved to their
+  `Instance`, `Logging` and `Runtime` sub-namespaces.
+
+</details>
+
 ## [0.1.7] - 2026-12-07
 <details>
 <summary>Changes since 0.1.6</summary>
