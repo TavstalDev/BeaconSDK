@@ -8,8 +8,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Tavstal.BeaconSDK.Models.Config;
 using Tavstal.BeaconSDK.Services.Abstractions;
 using Tavstal.BeaconSDK.Services.Abstractions.Auth;
+using Tavstal.BeaconSDK.Services.Abstractions.Instance;
+using Tavstal.BeaconSDK.Services.Abstractions.Logging;
+using Tavstal.BeaconSDK.Services.Abstractions.Runtime;
 using Tavstal.BeaconSDK.Services.Implementations;
 using Tavstal.BeaconSDK.Services.Implementations.Auth;
+using Tavstal.BeaconSDK.Services.Implementations.Instance;
+using Tavstal.BeaconSDK.Services.Implementations.Logging;
+using Tavstal.BeaconSDK.Services.Implementations.Runtime;
 
 namespace Tavstal.BeaconSDK;
 
@@ -76,6 +82,8 @@ public static class BeaconBootstrap
 
         // Minecraft services
         services.AddSingleton<IManifestService, ManifestService>();
+        services.AddSingleton<IProcessService, ProcessService>();
+        services.AddSingleton<ISandboxService, SandboxService>();
         services.AddSingleton<ILibraryDownloadService, LibraryDownloadService>();
         services.AddSingleton<IInstanceInstallService, InstanceInstallService>();
         services.AddSingleton<IInstanceLaunchService, InstanceLaunchService>();
