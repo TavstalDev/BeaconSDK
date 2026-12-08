@@ -58,6 +58,15 @@ public class ArgumentMeta
                 local.Add(s);
             else if (item is List<string> sl)
                 local.AddRange(sl);
+            else if (item is JsonElement element)
+            {
+                if (element.ValueKind != JsonValueKind.String)
+                    continue;
+                var value = element.GetString();
+                if (string.IsNullOrEmpty(value))
+                    continue;
+                local.Add(value);
+            }
             else
             {
                 var raw = item.ToString();
@@ -74,37 +83,6 @@ public class ArgumentMeta
         return result;
     }
 
-    /// <summary>
-    ///     Retrieves the game arguments as a single concatenated string.
-    /// </summary>
-    /// <returns>A string containing the game arguments.</returns>
-    public string GetGameArgString()
-    {
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        if (Game == null)
-            return string.Empty;
-
-        List<string> local = [];
-        foreach (var item in Game)
-            if (item is string s)
-            {
-                local.Add(s);
-            }
-            else if (item is JsonElement element)
-            {
-                if (element.ValueKind != JsonValueKind.String)
-                    continue;
-                var value = element.GetString();
-                if (string.IsNullOrEmpty(value))
-                    continue;
-                local.Add(value);
-            }
-
-        var result = string.Empty;
-        for (var i = 0; i < local.Count; i += 2)
-            result += $"{local[i]} {local[i + 1]} ";
-        return result;
-    }
 
     /// <summary>
     ///     Retrieves the JVM arguments as a list of strings.

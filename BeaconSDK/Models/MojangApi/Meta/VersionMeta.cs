@@ -84,12 +84,35 @@ public class VersionMeta
     /// </summary>
     /// <returns>A string containing the game arguments.</returns>
     /// <exception cref="Exception">Thrown if no arguments are available.</exception>
-    public string GetGameArgumentString()
+    public List<string> GetGameArguments()
     {
         if (ArgumentsNew != null)
-            return ArgumentsNew.GetGameArgString();
+            return ArgumentsNew.GetGameArgs();
+
         if (ArgumentsLegacy != null)
-            return ArgumentsLegacy;
+        {
+            List<string> args = [];
+            string[] elems = ArgumentsLegacy.Split(" ");
+            string? parameter = null;
+            foreach (string elem in elems)
+            {
+                if (parameter != null)
+                {
+                    args.Add($"{parameter} {elem}");
+                    parameter = null;
+                    continue;
+                }
+
+                if (elem.StartsWith("--"))
+                {
+                    parameter = elem;
+                    continue;
+                }
+
+                args.Add(elem);
+            }
+            return args;
+        }
         throw new InvalidOperationException("Failed to get the game arguments");
     }
 
