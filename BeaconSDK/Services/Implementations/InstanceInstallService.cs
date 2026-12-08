@@ -66,14 +66,10 @@ public class InstanceInstallService : IInstanceInstallService
                 instance.Config.Game,
                 instance.Config.Client,
                 instance.Config.Path,
-                instance.Config.Resolution);
-
-            if (instance.MinecraftVersionMeta.JavaVersionMeta?.MajorVersion >= 9)
+                instance.Config.Resolution)
             {
-                instance.ArgumentBuilder.UseClasspathFile = true;
-                instance.ArgumentBuilder.ClasspathFilePath =
-                    Path.Combine(instance.VersionData.GameDir, "classpath.txt");
-            }
+                UseClasspathFile = instance.MinecraftVersionMeta.JavaVersionMeta?.MajorVersion >= 9
+            };
 
             _logger.LogDebug("Installing modded data if applicable...");
             stopwatch?.Start();
