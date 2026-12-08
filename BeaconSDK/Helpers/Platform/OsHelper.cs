@@ -193,7 +193,7 @@ public static class OsHelper
             {
                 // Linux: Standard directory for user-specific applications.
                 // ~/.local/share/applications
-                var userHomeDir = GetHomeDirectory();
+                var userHomeDir = GetHomeDirectory(os);
                 return Path.Combine(userHomeDir, ".local", "share", "applications");
             }
             default:
